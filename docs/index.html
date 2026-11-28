@@ -932,4 +932,1021 @@ The default exclusions match the whole path, so a <code>watch_dir</code>
 that contains a folder named <code>tmp</code> or <code>temp</code>, or any folder
 whose name contains <code>cache</code> (for example
 <code>/srv/cachedata/payroll</code> or <code>C:\Users\bob\Temp\Monitor</code>),
-reports nothing. The agent prints a warning at start-up when this happens.</p><p><strong>Agent environment variable.</strong>... (58 KB left)
+reports nothing. The agent prints a warning at start-up when this happens.</p><p><strong>Agent environment variable.</strong> The agent reads one
+optional environment variable, <code>FALYS_AGENT_INSECURE_TLS</code>. If
+the package's <code>cert.pem</code> is missing, setting it to
+<code>1</code> makes the agent skip verification of the server's
+certificate. That accepts any certificate, including an attacker's, so
+use it only for throwaway testing; for a real deployment, redeploy the
+agent from the dashboard so <code>cert.pem</code> is included.</p><h2 id="6-email-alerts">6. Email alerts</h2><p>In <code>server/email_service.py</code>:</p><ul>
+<li><code>ALERT_THROTTLE_SECONDS</code> (default 30) - minimum gap
+between alerts to the same recipient.</li>
+<li><code>build_email_body()</code> - the plain-text body of the alert
+email.</li>
+<li>The subject line is built as
+<code>Falys Alert - &lt;event&gt;</code> (two places in the file).</li>
+</ul><p>Per-agent recipients are set when you generate a deployment package;
+<code>FALYS_ALERT_RECIPIENTS</code> in <code>.env</code> is the
+server-wide fallback list: alerts for an agent that has no valid email
+address go to every address in it.</p><h2 id="7-branding-and-look">7. Branding and look</h2><ul>
+<li><p><strong>Name and logo:</strong> the page title and the shield
+icon/<code>Falys</code> text in the top bar are in each file in
+<code>server/templates/</code> (search for <code>class="logo"</code>).
+Replace the Font Awesome icon class or the text.</p></li>
+<li><p><strong>Colours:</strong> all styling is in
+<code>server/static/style.css</code>. Search the file (case-insensitive)
+for these values and replace them everywhere:</p>
+<table class="doc">
+<thead>
+<tr class="header">
+<th>Colour</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>#06B6D4</code></td>
+<td>Accent (buttons, highlights, numbers)</td>
+</tr>
+<tr class="even">
+<td><code>#111827</code></td>
+<td>Panels and bars</td>
+</tr>
+<tr class="odd">
+<td><code>#1E2937</code></td>
+<td>Cards</td>
+</tr>
+<tr class="even">
+<td><code>#334155</code></td>
+<td>Borders</td>
+</tr>
+<tr class="odd">
+<td><code>#E2E8F0</code> / <code>#94A3B8</code></td>
+<td>Main / muted text</td>
+</tr>
+<tr class="even">
+<td><code>#EF4444</code> / <code>#22C55E</code></td>
+<td>Danger / success</td>
+</tr>
+</tbody>
+</table>
+<p>Chart colours are set inside the <code>&lt;script&gt;</code> blocks
+of <code>index.html</code> and <code>detections.html</code>.</p></li>
+</ul><h2 id="8-changing-the-source-code">8. Changing the source code</h2><ul>
+<li><strong>Running from source:</strong> stop the server and start it
+again.</li>
+<li><strong>Using a compiled server binary:</strong> rebuild it after
+any change (<code>build_server_exe.ps1</code> or
+<code>build_server_exe_linux.sh</code>).</li>
+<li><strong>Agent code:</strong> rebuild the agent binaries as described
+in <em>Agent Deployment</em> and copy the results, with their
+<code>VERSION.txt</code>, to <code>server/build_output/</code>. If you
+change the agent version, update <code>AGENT_SOURCE_VERSION</code> in
+<code>server/deployment_builder.py</code> to match.</li>
+<li>Run the tests in <code>server/tests/</code> after larger changes
+(the PostgreSQL tests need <code>FALYS_TEST_DATABASE_URL</code> pointing at a
+throwaway database and are skipped without it; see Running the tests).</li>
+</ul><h2 id="9-retention">9. Retention</h2><p>Events are kept until you delete them. See <em>Retention</em> in
+PostgreSQL Setup for the pruning command.</p></section>
+<section id="postgresql-setup"><h1>PostgreSQL Setup</h1><p>Falys keeps <strong>all</strong> of its data in PostgreSQL. There are
+no event files, JSON settings files or key files anywhere. The only
+things the server writes to disk are its TLS certificate and key
+(<code>server/certs/</code>, or the files you point
+<code>FALYS_TLS_CERT</code> / <code>FALYS_TLS_KEY</code> at) - the TLS
+libraries need real file paths, and many teams supply their own
+CA-issued certificate anyway.</p><h2 id="what-is-stored-where">What is stored where</h2><table class="doc">
+<thead>
+<tr class="header">
+<th>Table</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>server_events</code></td>
+<td>Every file event, with its classification, risk score, reasons and
+correlation info (the full record is in the <code>data</code> JSONB
+column; <code>host</code>, <code>event_type</code>,
+<code>severity</code>, <code>classification</code>,
+<code>event_time</code> are indexed columns). The table's
+<code>id</code> is the event's <code>_id</code>.</td>
+</tr>
+<tr class="even">
+<td><code>server_agent_keys</code></td>
+<td>One row per issued agent API key - SHA-256 hash only, never the key
+itself.</td>
+</tr>
+<tr class="odd">
+<td><code>server_kv</code></td>
+<td>Small admin-editable documents: <code>settings</code>,
+<code>risk_rules</code>, <code>engine_config</code>,
+<code>generated_secrets</code>.</td>
+</tr>
+<tr class="even">
+<td><code>server_email_logs</code></td>
+<td>One row per alert email attempt (sent / skipped / failed).</td>
+</tr>
+</tbody>
+</table><p><code>server/schema.sql</code> is the exact DDL. The server applies
+it automatically (<code>CREATE TABLE IF NOT EXISTS</code>) on start, so
+you normally never run it yourself - it is there for teams that prefer
+to apply schema with their own tooling or a privileged account.</p><p>All tables are prefixed <code>server_</code>, so the same database
+can safely be shared with other applications.</p><h2 id="setting-it-up">Setting it up</h2><p><strong>Docker (quickest):</strong></p><pre>cd server
+docker compose -f docker-compose.postgres.yml up -d
+</pre><p><strong>Existing PostgreSQL server</strong> (PostgreSQL 12+, tested
+on 16) - as a superuser:</p><pre>CREATE ROLE falys LOGIN PASSWORD 'choose-a-strong-password';
+CREATE DATABASE falys OWNER falys;
+</pre><p>On PostgreSQL 15+ the owner of a database can create tables in it. If
+you use a different setup, make sure the role has <code>CREATE</code> on
+the schema it will use:</p><pre>\c falys
+GRANT USAGE, CREATE ON SCHEMA public TO falys;
+</pre><p>Then set the connection in <code>server/.env</code>:</p><pre>FALYS_DATABASE_URL=postgresql://falys:choose-a-strong-password@db-host:5432/falys?sslmode=require
+</pre><p>or the separate <code>FALYS_DB_HOST</code>,
+<code>FALYS_DB_PORT</code>, <code>FALYS_DB_NAME</code>,
+<code>FALYS_DB_USER</code>, <code>FALYS_DB_PASSWORD</code>,
+<code>FALYS_DB_SSLMODE</code> variables. Use
+<code>sslmode=require</code> (or stricter) whenever the database is on
+another machine.</p><h2 id="behaviour-to-know-about">Behaviour to know about</h2><ul>
+<li><strong>Startup:</strong> the server retries the connection for up
+to 30 seconds (<code>FALYS_DB_CONNECT_TIMEOUT_SECONDS</code>), so it can
+start alongside PostgreSQL, then exits with a clear message if it still
+can't connect.</li>
+<li><strong>Database outage while running:</strong> an event that can't
+be stored is answered with HTTP 503 and is <em>not</em> marked as
+received; the agent retries and then queues it on the endpoint and
+replays it later, so events are not lost. Agent authentication keeps
+working from its in-memory key list during a short outage.</li>
+<li><strong>One server per database:</strong> the dashboard's live
+counters and recent events cache are kept in the server process and
+rebuilt from the database at start. Run a single Falys server instance
+per database.</li>
+<li><strong>Startup cost:</strong> rebuilding that state uses a few
+aggregate queries, not a replay of the whole history, so start-up time
+does not grow with the size of <code>server_events</code>.</li>
+<li><strong>Settings/rules changes</strong> made in the dashboard take
+effect within about 2 seconds (short in-process cache); key revocation
+is immediate.</li>
+</ul><h2 id="backups">Backups</h2><p>Everything is in the one database, so a standard PostgreSQL backup is
+a complete Falys backup:</p><pre>pg_dump -Fc -h db-host -U falys falys &gt; falys-$(date +%F).dump
+# restore into an empty database:
+pg_restore -h db-host -U falys -d falys --clean --if-exists falys-2026-09-24.dump
+</pre><h2 id="retention">Retention</h2><p>Events are kept forever unless you prune them. To drop events older
+than, say, 400 days (the dashboard's live counters are rebuilt from the
+table at the next server restart):</p><pre>DELETE FROM server_events WHERE event_time &lt; now() - interval '400 days';
+</pre><h2 id="running-the-tests">Running the tests</h2><pre>createdb falys_test        # a throwaway database - its Falys tables are emptied
+cd server
+FALYS_TEST_DATABASE_URL=postgresql://falys:pw@localhost:5432/falys_test \
+  python -m unittest discover -s tests -p "test_postgres_store.py" -v
+</pre></section>
+<section id="agent-deployment"><h1>Agent Deployment</h1><p>Endpoints on <strong>both</strong> Windows and Linux receive a single
+compiled binary and don't need Python installed - the same "just run
+the file" model as most compiled agents.</p><ul>
+<li><strong>Windows</strong> (<code>FalysAgent.exe</code>): applies the
+required Windows audit policy silently, registers and starts itself as a
+Windows service, starts monitoring immediately and on every subsequent
+boot. Entire install: <strong>download, unzip, double-click, click "Yes"
+on one admin prompt.</strong></li>
+<li><strong>Linux</strong> (<code>falys-agent</code>): applies the
+required auditd policy, installs itself to
+<code>/opt/falys-agent</code>, writes and enables a systemd service,
+starts monitoring immediately and on every subsequent boot. Entire
+install: <strong>download, unzip,
+<code>sudo ./falys-agent</code>.</strong></li>
+</ul><p>No PowerShell, no batch files, no <code>pip install</code>, no manual
+<code>python agent.py</code> on either platform.</p><p>The monitoring logic itself (<code>agent.py</code>,
+<code>attribution.py</code>, <code>discovery.py</code>, <code>tunnel.py</code>,
+<code>tunnel_tls.py</code>) is identical on
+both platforms - it's compiled into each binary as-is. Communication
+with the server and the registration model are the same regardless of
+platform.</p><h2 id="architecture">Architecture</h2><pre>agent/agent.py                &lt;- monitoring logic (main()/stop())
+agent/tunnel.py               &lt;- command tunnel listener (section J)
+agent/tunnel_tls.py           &lt;- generates the agent's tunnel certificate
+
+agent/windows_service.py      &lt;- pywin32 Windows Service wrapper +
+                                  self-install logic. Compiled into
+                                  FalysAgent.exe.
+agent/THIRD-PARTY-LICENSES.txt &lt;- exact copy of the top-level Licenses.txt
+                                  (all third-party notices, incl. pywin32);
+                                  bundled into FalysAgent.exe and copied into
+                                  every Windows agent package
+agent/FalysAgent.spec         &lt;- PyInstaller build spec (Windows)
+agent/build_exe.ps1           &lt;- one-time build script (Windows, IT-run)
+
+agent/linux_service.py        &lt;- systemd wrapper + self-install logic.
+                                  Compiled into falys-agent.
+agent/FalysAgentLinux.spec    &lt;- PyInstaller build spec (Linux)
+agent/build_exe_linux.sh      &lt;- one-time build script (Linux, IT-run)
+
+server/tunnel_client.py       &lt;- server side of the command tunnel
+server/tunnel_proof.py        &lt;- the tunnel handshake HMAC (shared with the agent)
+
+server/deployment_builder.py  &lt;- packages the prebuilt binary (either
+                                  platform) + a fresh per-deployment
+                                  config.json
+server/build_output/          &lt;- the compiled FalysAgent.exe and
+                                  falys-agent binaries go here (build
+                                  them once - see below)
+</pre><h2 id="building-the-agent-binaries">Building the agent binaries</h2><p>Ready-made agent binaries - <code>FalysAgent.exe</code> (Windows,
+x86-64) and <code>falys-agent</code> (Linux, x86-64) - are included in
+<code>server/build_output/</code>, together with a
+<code>VERSION.txt</code> (<code>2.3.0</code>) that the dashboard checks and a
+<code>SHA256SUMS.txt</code>. The dashboard's <strong>Agents</strong> page hands them out
+directly.</p><p>They were built from the agent source in <code>agent/</code> using
+the included PyInstaller build scripts (<code>agent/build_exe.ps1</code>
+and <code>agent/build_exe_linux.sh</code>). SHA-256 checksums of the
+shipped binaries:</p><table class="doc">
+<thead>
+<tr class="header">
+<th>File</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FalysAgent.exe</code></td>
+<td><code>90523352eb9f4060d688e4264287f8df48ff4e0efbadbc24dccfff48916ae618</code></td>
+</tr>
+<tr class="even">
+<td><code>falys-agent</code></td>
+<td><code>38b0ef83986b4d3e5ae53529e3c7d7a74e82c50b4e3477b7048b1bc6b1e24391</code></td>
+</tr>
+</tbody>
+</table><p><strong>Code signing.</strong> <code>FalysAgent.exe</code> is signed with a self-signed
+code-signing certificate (<em>Falys Development Self-Signed (Untrusted)</em>). The signature shows the file
+has not been altered since it was signed, but Windows does not trust that publisher, so SmartScreen or your
+endpoint-protection software may show an “unknown publisher” warning. For production use, sign
+the executable with a certificate from a public certificate authority (or your organisation's own CA,
+distributed to your endpoints) after building it with <code>agent/build_exe.ps1</code>.</p><p>If you would rather not use the shipped binaries, delete them from
+<code>server/build_output/</code> and build your own as described below;
+until a binary for a platform exists, the Agents page gives you a
+<em>build kit</em> for that platform (source + instructions)
+instead.</p><p>To build (and again whenever you modify the agent source):</p><ul>
+<li>Compiling <code>FalysAgent.exe</code> requires running
+<code>agent/build_exe.ps1</code> on a Windows machine with Python 3.11 or newer
+installed; compiling <code>falys-agent</code> requires running
+<code>agent/build_exe_linux.sh</code> on Linux. PyInstaller doesn't
+cross-compile, so each binary needs to be built on a matching OS.</li>
+<li>After building, drop the resulting binary <strong>and the
+<code>VERSION.txt</code> the build script writes next to it</strong>
+into <code>server/build_output/</code> - the dashboard picks it up
+immediately for that platform. No compiler ever runs on the server
+itself.</li>
+<li>The two platforms are independent: you can rebuild one without
+touching the other.</li>
+</ul><p><strong>Linux-specific note:</strong> unlike a statically-linked
+Go/Rust binary, a PyInstaller binary is only portable across machines
+with a compatible-or-newer glibc than the one it was built on. Build
+<code>falys-agent</code> on the oldest distro version you need to
+support (see <code>build_exe_linux.sh</code>'s header comment) so that
+endpoints on older distros don't hit a <code>GLIBC_2.XX not found</code>
+error. Windows has no equivalent concern.</p><h2 id="why-a-self-installing-exe-instead-of-an-msi">Why a
+self-installing EXE instead of an MSI</h2><p>A self-installing exe gets you the same practical end-user experience
+as an <code>.msi</code> - double-click, one admin prompt, done - without requiring the WiX Toolset to build and maintain an
+installer.</p><p>If your organization specifically needs <code>.msi</code> for a
+software-push tool (SCCM/Intune/GPO), the cleanest path is to wrap the
+existing <code>FalysAgent.exe</code> in a thin WiX or Inno Setup
+installer whose only job is to lay the exe + config.json on disk and run
+<code>FalysAgent.exe</code> once.</p><h2 id="tls-certpem">TLS (cert.pem)</h2><p>The server terminates HTTPS itself using a self-signed certificate it
+generates on first run under <code>server/certs/</code>. There's no
+public CA for a LAN-only server, so instead of a browser-style
+certificate chain, each agent pins the server's exact certificate: it
+ships as <code>cert.pem</code> inside the deployment package, next to
+<code>config.json</code>, and <code>agent.py</code> verifies every
+connection against that specific file (see <code>agent.py</code>'s
+<code>CERT_PATH</code>/<code>_verify_param()</code>).</p><p>Practical implications:</p><ul>
+<li><code>config.json</code>'s <code>"server"</code> field is
+<code>https://...</code> for every generated package.</li>
+<li>If the server's certificate is ever regenerated - e.g. its LAN IP
+changed enough that the old certificate's SAN list no longer covers it - existing agents' pinned <code>cert.pem</code> goes stale and their
+uploads start failing the TLS check (queued locally, not lost; see
+<code>agent.py</code>'s retry/queue behavior). Redeploy affected agents
+to pick up the new <code>cert.pem</code>.</li>
+<li>Point <code>FALYS_TLS_CERT</code> / <code>FALYS_TLS_KEY</code> at a
+real internal-CA-issued certificate instead if your organization has
+one; the self-signed path is the zero-config default, not a
+requirement.</li>
+<li><code>FALYS_TLS_ENABLED=0</code> reverts to plaintext HTTP (shared
+API key only, no encryption) - for a throwaway local test only, never a
+real deployment.</li>
+</ul><h2 id="windows-service-startup">Windows service startup</h2><p>The compiled Windows agent is started by the Service Control Manager
+(SCM) on boot, exactly like any other Windows service:
+<code>SvcDoRun</code> reports <code>SERVICE_RUNNING</code> immediately,
+then does its actual work (loading config, connecting to the server) on
+a background thread with retry-with-backoff and logging
+(<code>service.log</code> next to the exe, plus the Windows Event Log).
+That keeps the service in a running/retrying state rather than exiting
+if a config or network issue is hit right at startup. A zero-argument
+launch is routed to <code>StartServiceCtrlDispatcher()</code> (the SCM's
+own launch signature), falling back to the interactive double-click
+installer flow only when that call fails - the one reliable signal that
+the process wasn't started by the SCM.</p><p>Linux has no equivalent handshake to get right: systemd's
+<code>--service-run</code> path is a straightforward foreground run with
+its own retry-with-backoff loop (see <code>linux_service.py</code>'s
+module docstring for the full comparison).</p></section>
+<section id="file-event-attribution"><h1>File Event Attribution</h1><h2 id="what-this-is">What this is</h2><p>By default, every Falys agent reports the OS user its own process is
+running as (<code>getpass.getuser()</code>). That is
+<strong>not</strong> the same thing as "the user who touched the file" - a service, a scheduled task, or an agent running under a shared/service
+account can all touch files on behalf of someone else, and the
+process-level user won't reflect that.</p><p>To get a trustworthy answer to "who actually did this", Falys queries
+the operating system's own audit trail:</p><table class="doc">
+<thead>
+<tr class="header">
+<th>Platform</th>
+<th>Mechanism</th>
+<th>Requires</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linux</td>
+<td><code>auditd</code> / <code>ausearch</code></td>
+<td>An audit watch rule on the monitored folder</td>
+</tr>
+<tr class="even">
+<td>Windows</td>
+<td>Security event log (<code>wevtutil</code>, event ID 4663)</td>
+<td>Object Access auditing + a SACL on the monitored folder</td>
+</tr>
+</tbody>
+</table><p>Neither is enabled by default on a fresh OS install. The compiled
+agent binaries apply this audit setup automatically while they install
+themselves (Windows: the one admin prompt; Linux: <code>sudo</code>),
+<strong>provided the watched folder already exists on the endpoint at
+that moment</strong>. If the folder did not exist yet, or you later
+change <code>watch_dir</code>, create the folder and re-run the agent
+installer, or run the setup script below for that folder. Until
+auditing is in place for the watched folder, attribution lookups will
+consistently return <strong>unverified</strong> - this is expected, not
+a bug, and the dashboard labels it as such rather than guessing.</p><h2 id="how-to-tell-if-its-working">How to tell if it's working</h2><p>Every event the agent sends includes:</p><pre>{
+  "user": "alice",                  // process-level user (always present)
+  "attributed_user": "jdoe",           // OS-audit-verified user, or null
+  "attribution_verified": true,        // true only if a real audit record was found
+  "attribution_source": "auditd"       // or "security_log", or a reason code if unverified
+}
+</pre><p>In the Event History page, the <strong>User</strong> column shows a
+green "Verified" badge with the audited account when
+<code>attribution_verified</code> is true, and an amber "Unverified"
+badge with the process-level fallback otherwise.</p><p><code>attribution_source</code> when unverified tells you why,
+e.g.:</p><ul>
+<li><code>ausearch_not_installed</code> /
+<code>wevtutil_not_available</code> - the OS audit tool isn't
+present</li>
+<li><code>no_audit_record</code> / <code>no_security_event</code> - the
+tool is present, but no matching record was found (most commonly: the
+setup script below hasn't been run yet for this path)</li>
+<li><code>unresolvable_uid</code> / <code>unparseable_event</code> - a
+record was found but couldn't be fully parsed</li>
+</ul><h2 id="linux-setup">Linux setup</h2><pre>sudo ./agent/setup_audit_linux.sh /path/to/watched/dir
+</pre><p>This installs <code>auditd</code> if needed, adds a persistent watch
+rule (<code>-w &lt;dir&gt; -p wa -k falys_watch</code>), and loads it
+immediately.</p><p>Verify manually:</p><pre>sudo auditctl -l | grep falys_watch
+touch /path/to/watched/dir/test.txt
+sudo ausearch -f /path/to/watched/dir/test.txt -ts recent
+</pre><h2 id="windows-setup">Windows setup</h2><p>Run from an <strong>elevated</strong> PowerShell prompt:</p><pre>.\agent\setup_audit_windows.ps1 -WatchDir "C:\watch_falys\monitor"
+</pre><p>This enables Object Access → File System auditing
+(<code>auditpol</code>) and applies a SACL to the watched folder so
+access to files inside it actually gets logged (auditing policy alone
+does nothing without a SACL on the object).</p><p>Verify manually:</p><pre>auditpol /get /subcategory:"File System"
+Get-Acl -Path "C:\watch_falys\monitor" -Audit | Format-List
+New-Item -Path "C:\watch_falys\monitor\test.txt" -ItemType File
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4663} -MaxEvents 5
+</pre><h2 id="technical-notes">Technical notes</h2><ul>
+<li>Windows event ID 4663 is only generated when a process opens the
+file with a monitored access right (write, delete, permission change,
+etc.) - a plain directory listing won't trigger it.</li>
+<li><code>ausearch</code> output formatting varies across distributions
+and auditd versions. This module deliberately resolves numeric UIDs
+itself via the local passwd database rather than depending on
+<code>ausearch -i</code>'s inline name substitution, specifically to
+avoid being brittle to that variance.</li>
+<li>Attribution lookups run on a background worker thread (see
+<code>agent/agent.py</code>) so they never block the filesystem watcher,
+but they still add a few hundred ms to a few seconds of latency between
+a file event happening and it appearing in the dashboard.</li>
+</ul></section>
+<section id="detection-engine"><h1>Detection Engine</h1><h2 id="what-this-is-1">What this is</h2><p>Every event an agent reports to the <code>/log</code> route passes
+through a detection engine, which works in five stages:
+collect context, score from multiple independent angles, correlate across
+events, and classify with an explicit confidence value plus explainable
+reasons - not just a bare severity string. The deterministic rule pass
+(<code>engine/rule_scoring.py</code>) is one of the three signals the engine
+combines.</p><p>Agents <code>POST</code> a JSON payload to <code>/log</code> with an
+<code>X-API-Key</code> header. The engine runs entirely on the server, so
+nothing about it needs to be configured on the agents.</p><h2 id="architecture-1">Architecture</h2><pre>server/
+  engine/
+    __init__.py       &lt;- public entry point: analyze_event()
+    engine.py          &lt;- orchestrator, wires the stages below together
+    context.py          &lt;- 1. Context Collection
+    rule_scoring.py     &lt;- 2. Rule-Based Risk Scoring
+    anomaly.py           &lt;- 3. Behavioral Anomaly Detection
+    correlation.py        &lt;- 4. Event Correlation
+    classifier.py          &lt;- 5. Confidence-Based Classification
+    state.py         &lt;- shared bounded/thread-safe primitives used by
+                         every stage above (LRU caches, rolling windows,
+                         online mean/variance)
+  engine_config_store.py  &lt;- admin-editable weights/thresholds/tuning
+                              (PostgreSQL, server_kv "engine_config")
+  risk_rules_store.py     &lt;- admin-editable rules the RULE stage
+                              consumes (sensitive paths, event-type
+                              severities, critical_hosts, ...)
+  server.py                &lt;- /log calls engine.analyze_event() once per
+                               event
+</pre><h3 id="the-five-stages-per-event">The five stages, per event</h3><ol type="1">
+<li><strong>Context Collection</strong> (<code>context.py</code>) - is
+this host/user new, is it business hours, is this the first time this
+user has touched this directory, is the host tagged as a critical asset.
+Pure fact gathering, no scoring.</li>
+<li><strong>Rule-Based Risk Scoring</strong>
+(<code>rule_scoring.py</code>) - deterministic logic (event-type
+baseline, sensitive-path globs, permission-change detection,
+burst-frequency) producing a 0-100 score, admin-editable via
+<code>/api/risk-rules</code>.</li>
+<li><strong>Behavioral Anomaly Detection</strong>
+(<code>anomaly.py</code>) - no fixed rules; builds a per-host
+statistical baseline (online mean/variance of events-per-minute, an
+hour-of-day activity histogram) and flags deviations from <em>that
+specific host's own history</em>, plus novelty flags for "first time
+this user has used this host/path."</li>
+<li><strong>Event Correlation</strong> (<code>correlation.py</code>) - groups related events within a sliding time window per host: bursts,
+staged tampering patterns (permission loosened → sensitive file touched
+→ deleted), and cross-host activity by the same attributed user.
+Produces <code>INC-xxxxxxxxxx</code> incident records, listed at
+<code>GET /api/incidents</code>.</li>
+<li><strong>Confidence-Based Classification</strong>
+(<code>classifier.py</code>) - combines the three scores (weighted,
+admin-tunable) into one 0-100 score, maps it to a tier
+(<strong>Legitimate / Low Risk / Suspicious / High Risk /
+Critical</strong>), and computes a separate 0-100
+<strong>confidence</strong> value driven by how mature the anomaly
+baseline is and how many independent signals agree.</li>
+</ol><h3 id="fault-tolerance">Fault tolerance</h3><p><code>engine.py</code>'s orchestrator wraps every stage individually.
+If any one stage raises (bad data, an edge case in a statistical
+calculation, whatever), that stage's contribution degrades to a safe
+default and a warning is logged - ingestion never stops because a
+single detector failed. A fault in one stage reduces detection quality; it
+does not stop events from being stored.</p><h3 id="what-gets-stored-per-event">What gets stored per event</h3><p>Besides the standard event fields, <code>server.py</code>'s
+<code>/log</code> route stores:</p><pre>{
+  "severity": "high",                  // low / medium / high / critical
+  "classification": "High Risk",
+  "confidence": 82,
+  "risk_score": 71,
+  "reasons": [
+    "Path matches sensitive-path rule '*shadow' (critical)",
+    "File permissions changed from their last known value (escalates to 'high')",
+    "Staged tampering pattern on this host: permission_change -&gt; sensitive_hit within 120s"
+  ],
+  "correlation_id": "INC-11b2ad78e6",
+  "signals": {"rule": 65, "anomaly": 35, "correlation": 55}
+}
+</pre><p><code>should_alert()</code> (<code>rules.py</code>) decides whether an
+event sends an alert email. It compares the four-tier
+<code>severity</code> field with the admin-configured
+<code>alert_threshold</code>, and - when
+<code>alert_on_new_correlated_incidents</code> is true - also alerts once
+for the event that opens a new correlated incident. It never alerts while
+<strong>Real-time File Monitoring</strong> is switched off in Settings.</p><h2 id="api-routes">API routes</h2><table class="doc">
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/api/engine-config</code></td>
+<td>GET</td>
+<td>Read the engine's weights/thresholds/tuning</td>
+</tr>
+<tr class="even">
+<td><code>/api/engine-config</code></td>
+<td>POST</td>
+<td>Patch weights/thresholds (same unknown-key-rejection pattern as
+<code>/api/risk-rules</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>/api/incidents</code></td>
+<td>GET</td>
+<td>Recent correlated incidents (<code>?limit=N</code>)</td>
+</tr>
+</tbody>
+</table><p><code>/api/stats</code> returns a <code>classification_counts</code>
+field (5-tier breakdown) alongside <code>severity_counts</code>
+(4-tier); both are populated from every event.</p><p>The <strong>Detections</strong> page (<code>/detections</code>) shows
+the classified event table (with expandable reasons and a confidence
+bar) and the correlated-incidents feed.</p><h2 id="tuning">Tuning</h2><p>Everything scoring-related is data, not code, editable at
+runtime:</p><ul>
+<li><strong><code>risk_rules_store.py</code></strong>
+(<code>/api/risk-rules</code>) - sensitive-path globs, event-type
+baseline severities, permission-change severity, the frequency-burst
+rule, <code>alert_threshold</code>, and the
+<code>critical_hosts</code> list.</li>
+<li><strong><code>engine_config_store.py</code></strong>
+(<code>/api/engine-config</code>) - signal weights
+(<code>rule</code>/<code>anomaly</code>/<code>correlation</code>),
+classification-tier score boundaries, the anomaly stage's z-score
+threshold and business-hours window, and the correlation stage's
+window/burst thresholds.</li>
+</ul><p>Both follow the same pattern: a <code>DEFAULT_*</code> dict, a JSON
+document in PostgreSQL (table <code>server_kv</code>), and a
+<code>set_*()</code> that only accepts known keys and merges rather than
+overwrites nested sub-dicts.</p></section>
+<section id="dynamic-ip-discovery"><h1>Dynamic IP Discovery</h1><h2 id="the-problem">The problem</h2><p>Both the central server and the agent endpoints are on DHCP, so their
+IPs change over time. An agent that only knows the server by a fixed IP
+in its <code>config.json</code> would lose connectivity completely the
+moment that IP changed, until someone manually updated
+<code>config.json</code> with the new address. Falys avoids this with
+automatic discovery.</p><h2 id="the-solution">The solution</h2><p>Since the server and all agents share the same enterprise LAN (same
+broadcast domain/subnet), this uses a small UDP broadcast discovery
+protocol - no extra infrastructure (no DNS server, no dependency on
+internet access) required.</p><h3 id="what-happens-on-serverpy-startup">What happens on
+<code>server.py</code> startup</h3><ol type="1">
+<li>Resolves its own current LAN IP
+(<code>discovery.get_local_ip()</code>).</li>
+<li>Immediately broadcasts a <code>falys_announce</code> UDP packet on
+the LAN so any agent already running picks up the current IP right
+away.</li>
+<li>Starts a background listener that answers any agent's
+<code>falys_discover</code> broadcast directly with its current IP.</li>
+<li>Starts a background watchdog that re-checks its own IP every 30s; if
+it ever changes while running, it re-broadcasts immediately.</li>
+</ol><h3 id="what-happens-on-agentpy-startup">What happens on
+<code>agent.py</code> startup</h3><ol type="1">
+<li>Resolves its own current LAN IP the same way (used in every event's
+<code>ip</code> field; a plain hostname lookup is unreliable here,
+because it commonly returns <code>127.0.1.1</code> or the wrong
+interface on multi-homed machines).</li>
+<li>Checks whether the server address currently in
+<code>config.json</code> is still reachable <strong>and genuinely the
+Falys server</strong> (via a <code>/health</code> check - see
+"Authentication" below). If yes, nothing changes.</li>
+<li>If not, broadcasts a <code>falys_discover</code> request on the LAN
+and waits for an authenticated reply. If found, updates
+<code>config.json</code> immediately so the next restart also starts
+from the right address.</li>
+<li>If nothing answers, the agent keeps queuing events locally (the offline
+queue) and retries discovery every 20s in the
+background until the server is found.</li>
+<li>For the rest of the session, a background listener watches for the
+server announcing itself again (step 2 of the server's startup, or its
+periodic re-announce if its IP changes later) and updates immediately - <strong>so a live agent recovers from a server IP change without needing
+to be restarted.</strong></li>
+</ol><h2 id="authentication-is-this-really-the-server">Authentication ("is
+this really the server?")</h2><p>Broadcast discovery on its own just tells you <em>something</em>
+answered on a port - not that it's genuinely the Falys server and not
+some other device. Both sides are configured with the same shared secret
+(<code>FALYS_DISCOVERY_TOKEN</code> on the server, and
+<code>discovery_token</code> in every agent's <code>config.json</code>). This
+secret only controls discovery; the command tunnel uses a separate secret per
+agent. Every discovery message carries
+a one-way hash of that secret
+(<code>sha256("FALYS_DISCOVERY_V1:" + token + ":" + time-bucket)</code>,
+where the time bucket changes every 5 minutes so a captured packet
+cannot be replayed indefinitely) - never the secret itself - so:</p><ul>
+<li>A device that doesn't know the token gets ignored, even if it
+responds on the same port.</li>
+<li>Packet-sniffing the LAN doesn't reveal the secret.</li>
+</ul><p><strong>There is no shared default token.</strong> If
+<code>FALYS_DISCOVERY_TOKEN</code> is not set in <code>.env</code>, the
+server generates a random token on first start and keeps it in
+PostgreSQL (see <a href="#3-first-run-and-login">First run and
+login</a>). Every agent package generated from the dashboard gets the
+server's current token written into its <code>config.json</code>
+automatically. To use a value of your own, set
+<code>FALYS_DISCOVERY_TOKEN</code> in <code>.env</code>
+<em>before</em> generating agent packages. If the token is changed
+later, agents built with the old one keep working while the server's
+address stays the same, but they can no longer re-find the server
+automatically until they are redeployed.</p><h2 id="network-requirements-and-behavior-notes">Network requirements
+and behavior notes</h2><ul>
+<li><strong>Same broadcast domain.</strong> Discovery works within a
+single broadcast domain by default. To span routed subnets/VLANs, add a
+broadcast relay (e.g. a UDP relay agent, or multicast DNS with proper
+router support), or configure agents in other subnets with the server's
+hostname/IP through another means (e.g. internal DNS).</li>
+<li><strong>Firewalls</strong>: UDP port <code>50999</code> needs to be
+allowed (inbound on the server for discovery requests, and on agents for
+the live-announce listener) through host firewalls (Windows Firewall /
+iptables / firewalld). The command tunnel additionally uses TCP port
+<code>50997</code> - see <a href="#command-tunnel">Command Tunnel</a>.</li>
+<li><strong>Discovery timing</strong>: the initial discovery attempt on
+agent startup can take a few seconds (multiple broadcast attempts with
+timeouts) - this is intentional, to tolerate a slow/busy network. Events
+from that window are queued locally and flushed once the server is
+found, so nothing is lost.</li>
+</ul></section>
+<section id="command-tunnel"><h1>Command Tunnel</h1><h2 id="what-the-tunnel-does">What the tunnel does</h2><p>The command tunnel lets the Falys server run one specific action on one
+endpoint, on demand, while an operator is responding to an alert - for
+example to confirm the endpoint is alive, force an immediate rescan of its
+watched folder, or move a suspicious file out of that folder. Routine
+monitoring does not depend on it: file events always travel from the agent
+to the server over HTTPS, and the tunnel carries none of that traffic.</p><p><strong>The connection is opened by the server, not by the
+agent.</strong> When an agent starts, it opens a listener on <strong>TCP
+port 50997</strong> (on all of its IPv4 interfaces). When an operator
+issues a command, the server connects to that port, authenticates, sends
+one command, reads the reply and disconnects; nothing stays connected
+between commands. Because the server connects in, the agent's address must
+be reachable from the server. The tunnel does not provide a path to
+endpoints that the server cannot reach.</p><p>The tunnel is <strong>on by default</strong> for every agent deployed
+from the dashboard, because each package's <code>config.json</code>
+contains that agent's own <code>tunnel_key_id</code> and
+<code>tunnel_secret</code>. An agent without them does not start the
+tunnel (see <a href="#disabling-the-command-tunnel">Disabling the
+tunnel</a>). An agent whose <code>config.json</code> was not produced by the
+Agents page has no tunnel credentials and cannot use the tunnel.</p><h2 id="supported-commands">Supported commands</h2><table class="doc">
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Parameters</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ping</code></td>
+<td>none</td>
+<td>Replies with <code>pong</code>, the agent version and the endpoint's
+hostname. Confirms that the agent is reachable and the handshake
+succeeds.</td>
+</tr>
+<tr class="even">
+<td><code>get_status</code></td>
+<td>none</td>
+<td>Returns the hostname, IP address, the account the agent runs as, the
+watched folder, the agent version, uptime in seconds and the number of
+events waiting in the agent's send queue.</td>
+</tr>
+<tr class="odd">
+<td><code>trigger_rescan</code></td>
+<td><code>max_files</code> (optional, default 2000)</td>
+<td>Walks the watched folder and queues each file (skipping excluded
+paths) as a <code>modified</code> event. The events go through the normal
+hashing and reporting path and appear in the dashboard like any other
+event, so a large rescan can produce many events and alert emails. Stops
+after <code>max_files</code> files and reports <code>truncated</code>.</td>
+</tr>
+<tr class="even">
+<td><code>quarantine_file</code></td>
+<td><code>path</code> (required)</td>
+<td>Moves one file out of the watched folder into a
+<code>falys_quarantine</code> folder in the watched folder's parent
+folder, prefixing the file name with a timestamp. The file is moved, not
+deleted; to restore it, move it back by hand. Refuses any path outside the
+watched folder, and anything that is not an existing file. If the watched
+folder is a drive root (<code>C:\</code> or <code>/</code>), it has no parent, so
+<code>falys_quarantine</code> is created at the root, inside the watched tree.</td>
+</tr>
+</tbody>
+</table><p>Any other command name is rejected with an <code>unknown_command</code>
+error. The tunnel has no command that runs programs or shell commands.</p><h2 id="running-a-command">Running a command</h2><p>The dashboard has no command buttons; commands are sent through the API
+route <code>POST /api/agents/&lt;agent_id&gt;/command</code>, where
+<code>&lt;agent_id&gt;</code> is the endpoint's hostname as listed on the
+<strong>Agents</strong> page. The request body is JSON:</p><pre>{"command": "quarantine_file", "params": {"path": "/var/data/payroll/report.xlsx"}}
+</pre><p>The route requires a logged-in dashboard session and the dashboard's CSRF
+token. The simplest way to try it is from your browser's developer console
+while you are signed in and on the <strong>Agents</strong> page:</p><pre>fetch('/api/agents/WS-0042/command', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
+  },
+  body: JSON.stringify({command: 'ping'})
+}).then(r =&gt; r.json()).then(console.log)
+</pre><table class="doc">
+<thead>
+<tr class="header">
+<th>HTTP status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>200</td>
+<td>The agent was reached. The body is
+<code>{"status": "ok", "agent_ip": "...", "response": {...}}</code>.
+<code>response.ok</code> is <code>true</code> with a <code>result</code>, or
+<code>false</code> with an <code>error</code> if the agent refused the
+command (for example <code>unknown_command:...</code> or a missing
+<code>path</code>).</td>
+</tr>
+<tr class="even">
+<td>400</td>
+<td>No <code>command</code> in the request body.</td>
+</tr>
+<tr class="odd">
+<td>404</td>
+<td>The server could not work out where the agent is.</td>
+</tr>
+<tr class="even">
+<td>502</td>
+<td>The tunnel connection, certificate check or handshake failed; the
+<code>message</code> says why (see Troubleshooting below).</td>
+</tr>
+</tbody>
+</table><p>The server decides where to connect from information it observed
+itself, never from an address an agent claims. The host name in the URL is
+mapped to the API key that owns that name, and the destination is the source
+address of that agent's most recent authenticated request (the tunnel port is
+the one the agent registered, default 50997). If the agent answers the server's
+LAN discovery broadcast (UDP port 50999), the datagram's real source address
+replaces it, but only for the same agent. The <code>ip</code> field inside an
+event is kept as <code>reported_ip</code> for reference and is never used for a
+connection. Loopback, link-local, multicast and unspecified addresses are always
+refused. To confine the tunnel to your own networks set
+<code>FALYS_TUNNEL_ALLOWED_NETWORKS</code> in the server's <code>.env</code>
+(comma-separated CIDRs such as <code>10.0.0.0/8,192.168.0.0/16</code>);
+<code>FALYS_TUNNEL_ALLOW_LOOPBACK=1</code> allows loopback for local testing only.</p><p>A host name is tied to the first API key that reports it. If another key
+reports the same name, its events are shown as <em>name [unverified:xxxxxx]</em>
+and commands for the real name still go to the real agent. Revoke a key to
+release its name, for example when you reinstall a machine with a new package.</p><h2 id="tunnel-network-and-firewall">Network and firewall rules</h2><table class="doc">
+<thead>
+<tr class="header">
+<th>Direction</th>
+<th>Protocol and port</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Falys server → each agent</td>
+<td>TCP 50997</td>
+<td>The command tunnel. Allow it <strong>inbound on every agent, from the
+Falys server's address only</strong>. If your server restricts outbound
+traffic, allow outbound TCP 50997 to the agents as well.</td>
+</tr>
+<tr class="even">
+<td>Falys server ↔ agents</td>
+<td>UDP 50999</td>
+<td>Locating agents (see <a href="#dynamic-ip-discovery">Dynamic IP
+Discovery</a>). Commands still work without it as long as the agent's
+last-known address is correct.</td>
+</tr>
+</tbody>
+</table><p>The agent listens on all of its IPv4 interfaces, so your firewall is what
+limits who can reach it. Neither the Windows nor the Linux agent installer
+creates a firewall rule: on a host whose firewall blocks inbound traffic by
+default, the port stays closed until you open it; on a host with no
+firewall, it is open to anything that can reach the machine. Replace
+<code>192.0.2.10</code> below with your Falys server's address.</p><p><strong>Windows</strong> (elevated Command Prompt):</p><pre>netsh advfirewall firewall add rule name="Falys agent tunnel" dir=in action=allow protocol=TCP localport=50997 remoteip=192.0.2.10
+</pre><p><strong>Linux</strong> - use the one that matches your firewall:</p><pre># ufw
+sudo ufw allow from 192.0.2.10 to any port 50997 proto tcp
+
+# firewalld
+sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.0.2.10" port port="50997" protocol="tcp" accept'
+sudo firewall-cmd --reload
+
+# iptables (make it persistent with your distribution's method)
+sudo iptables -A INPUT -p tcp --dport 50997 -s 192.0.2.10 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 50997 -j DROP
+</pre><h2 id="tunnel-authentication">Authentication and encryption</h2><p>A command is carried out only if it passes the following checks:</p><ol type="1">
+<li><p><strong>A secret that belongs to one agent.</strong> Every agent has its
+own <code>tunnel_secret</code> and <code>tunnel_key_id</code>, generated by the
+server when you build its package and stored in that agent's
+<code>config.json</code> only. The server keeps the secret in its database (it
+needs it to compute the proof), never shows it in the dashboard, and deletes it
+when the agent's key is revoked. Taking over one endpoint gives no ability to
+command any other endpoint.</p></li>
+<li><p><strong>Challenge-response with fresh nonces.</strong> After the TLS
+handshake the agent sends a random nonce. The server answers with its own random
+nonce and an HMAC-SHA256, keyed with the agent's secret, over both nonces, the
+agent's id, the agent's tunnel-certificate fingerprint and the fingerprint of the
+server's TLS certificate. The agent checks it and only then proves the same
+knowledge back (with a different role label, so the two proofs cannot be
+swapped). The server sends no command until it has checked the agent's proof.
+Every connection uses new nonces, so a captured exchange cannot be replayed. A
+connection that fails any step is closed without a reply.</p></li>
+<li><p><strong>The server's identity is part of the proof.</strong> The agent
+holds the server's certificate (<code>cert.pem</code>, bundled in every package)
+and requires the proof to include that certificate's fingerprint, so a different
+server cannot command the agent even if it somehow obtained the secret.</p></li>
+<li><p><strong>TLS encryption.</strong> Every tunnel connection is wrapped in
+TLS (1.2 or later), and the agent refuses to start the tunnel without its
+certificate. On first start the agent generates its own self-signed certificate
+and private key (<code>tunnel_cert.pem</code> and <code>tunnel_key.pem</code> in
+the agent's folder; valid for 10 years; the key is readable by its owner only on
+Linux) and reuses them on every restart.</p></li>
+<li><p><strong>Certificate pinning without trust-on-first-use.</strong> At
+start-up each agent reports its certificate's SHA-256 fingerprint to the server
+over its own API-key-authenticated HTTPS connection
+(<code>POST /api/agent/register</code>). The server refuses a tunnel connection
+that presents any other certificate, so there is no first connection in which an
+impostor could get itself pinned.</p></li>
+<li><p><strong>Dashboard login.</strong> The server's command route requires a
+logged-in dashboard session and a valid CSRF token.</p></li>
+</ol><p><strong>Connection limits.</strong> A new connection must finish the TLS
+handshake and the proofs within 10 seconds, or the agent drops it, and at most 8
+unauthenticated connections are held open at once. An authenticated connection
+that sits idle for 60 seconds is closed, and any request line longer than 64 KB
+closes the connection. If the agent cannot start the tunnel (for example it
+cannot write its certificate), it logs
+<code>command tunnel could not start and is disabled</code> and carries on
+monitoring files.</p><p><strong>Treat <code>config.json</code> as a credential.</strong> Anyone who
+holds an agent's <code>tunnel_secret</code> and can reach TCP port 50997 on
+<em>that</em> agent can issue its commands, which is why the firewall rule above
+should allow the server's address only. The shared <code>discovery_token</code>
+is not a tunnel credential: knowing it lets a device take part in LAN discovery,
+nothing more (an agent still verifies the server's HTTPS certificate before it
+trusts a discovery announcement).</p><h2 id="when-an-agents-certificate-changes">When an agent's certificate
+changes</h2><p>An agent keeps its tunnel certificate for as long as
+<code>tunnel_cert.pem</code> and <code>tunnel_key.pem</code> exist in its folder.
+If those files are deleted, the agent generates a new certificate and registers
+the new fingerprint the next time it starts, so no manual step is needed. Until
+it has registered, commands for it fail with a message that begins
+<em>REFUSING connection</em>. If you suspect an agent was tampered with, revoke
+its key on the Settings page: that deletes its tunnel secret, releases its host
+name and stops it sending events.</p><h2 id="disabling-the-command-tunnel">Disabling the tunnel</h2><p><strong>On an agent (the listener is not started):</strong></p><ol type="1">
+<li><p>Open <code>config.json</code> in the agent's folder - the folder
+that contains <code>FalysAgent.exe</code> on Windows, or
+<code>/opt/falys-agent</code> on Linux - and set
+<code>"tunnel_secret": ""</code>.</p></li>
+<li><p>Restart the agent: the <code>FalysAgent</code> service on Windows,
+or <code>sudo systemctl restart falys-agent</code> on Linux. At start-up
+the agent logs that the command tunnel is disabled.</p></li>
+<li><p>Check that nothing listens on port 50997:
+<code>sudo ss -ltn | grep 50997</code> (Linux) or
+<code>netstat -an | findstr 50997</code> (Windows) should print
+nothing.</p></li>
+</ol><p>Discovery keeps working: the agent still finds the server again if its IP
+changes. To turn the tunnel back on, redeploy the agent from the dashboard (the
+secret cannot be recreated by hand, because the server holds the matching copy)
+or restore the original <code>tunnel_secret</code> and restart the agent.</p><p><strong>At the firewall (keeps discovery working):</strong> do not open
+TCP 50997 on the agent, or add a rule that blocks it. The listener still
+runs on the endpoint, but the server cannot reach it, so commands for that
+agent fail with a <em>tunnel command failed</em> error.</p><p><strong>For the whole deployment:</strong> the server has no separate
+on/off setting for the command route. A command can only succeed against an
+agent whose tunnel is running and reachable, so disabling the tunnel on
+every agent, or blocking TCP 50997 to every agent, turns the feature off
+completely.</p><h2 id="tunnel-troubleshooting">Troubleshooting</h2><table class="doc">
+<thead>
+<tr class="header">
+<th>What you see</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>404 <em>could not locate agent</em></td>
+<td>The agent has not sent any event and did not answer the discovery
+broadcast. Check that it is running and that the name in the URL matches its
+hostname.</td>
+</tr>
+<tr class="even">
+<td>502 <em>tunnel command failed</em> with a timeout, <em>connection
+refused</em> or <em>no route to host</em></td>
+<td>TCP 50997 is blocked, the agent is not running, or the tunnel is
+disabled on that agent. The server waits 5 seconds before giving up.</td>
+</tr>
+<tr class="odd">
+<td>502 <em>agent closed the tunnel during handshake</em></td>
+<td>The agent rejected the proof because its <code>tunnel_secret</code>
+differs from the one the server holds for it (for example the key was revoked
+and the old package is still installed). Redeploy the agent from the
+dashboard.</td>
+</tr>
+<tr class="even">
+<td>409 <em>has not registered its tunnel yet</em></td>
+<td>The agent reports its tunnel certificate a few seconds after start-up.
+Check that it is running, is version 2.3.0 or later and can reach the server
+over HTTPS.</td>
+</tr>
+<tr class="even">
+<td>502 <em>REFUSING connection ... does not match the fingerprint</em></td>
+<td>The agent's tunnel certificate changed and it has not re-registered yet, or
+something else is answering at that address. See <em>When an agent's
+certificate changes</em> above.</td>
+</tr>
+<tr class="even">
+<td>502 <em>refusing to connect to loopback address</em> / <em>outside
+FALYS_TUNNEL_ALLOWED_NETWORKS</em></td>
+<td>The address the server observed for that agent is not an allowed
+destination. Expected when an agent runs on the server machine itself (use
+<code>FALYS_TUNNEL_ALLOW_LOOPBACK=1</code> for testing) or when your allow list
+does not cover the agent's network.</td>
+</tr>
+</tbody>
+</table><h2 id="tunnel-logging">Logging</h2><p>On Linux, the agent's journal (<code>sudo journalctl -u falys-agent</code>)
+has a line for every authenticated command connection and for every
+rejected one (bad proof or failed TLS handshake), each with the connecting
+IP address. The server does not record the commands it sends in its
+database.</p></section>
+<section id="credits"><h1>Credits &amp; Third-Party Licenses</h1><p>Falys is sold under the standard Envato Market license you selected
+when you purchased it (see <a href="https://codecanyon.net/licenses/standard">https://codecanyon.net/licenses/standard</a>).
+It bundles or depends on the following third-party open-source
+components, each of which remains under its own license. The single,
+consolidated disclosure is <code>Licenses.txt</code> in the top-level folder of
+the download (<a href="Licenses.txt">also available online</a>): it has a summary
+table, notes, and the full copyright notices and license texts (including
+Chart.js, @kurkle/color, psycopg2 and pywin32). The same file ships in every
+Windows agent package as <code>THIRD-PARTY-LICENSES.txt</code>.</p><table class="doc">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Version</th>
+<th>License</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://flask.palletsprojects.com/">Flask</a></td>
+<td>3.1.3</td>
+<td>BSD-3-Clause</td>
+<td>Web framework (dashboard + API)</td>
+</tr>
+<tr class="even">
+<td>Werkzeug, Jinja2, MarkupSafe, ItsDangerous, Click, Blinker</td>
+<td>see <code>requirements.lock</code></td>
+<td>BSD-3-Clause (Blinker: MIT)</td>
+<td>Flask dependencies</td>
+</tr>
+<tr class="odd">
+<td><a href="https://flask-wtf.readthedocs.io/">Flask-WTF</a> /
+WTForms</td>
+<td>1.2.2 / 3.2.1</td>
+<td>BSD-3-Clause</td>
+<td>Form handling / CSRF protection</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.pylonsproject.org/projects/waitress/">waitress</a></td>
+<td>3.0.2</td>
+<td>ZPL-2.1</td>
+<td>Production web server</td>
+</tr>
+<tr class="odd">
+<td><a href="https://cheroot.cherrypy.dev/">cheroot</a></td>
+<td>10.0.1</td>
+<td>BSD-3-Clause</td>
+<td>HTTPS web server</td>
+</tr>
+<tr class="even">
+<td><a href="https://requests.readthedocs.io/">requests</a> (+ urllib3,
+idna, charset-normalizer)</td>
+<td>2.34.2</td>
+<td>Apache-2.0 / MIT / BSD</td>
+<td>HTTP client</td>
+</tr>
+<tr class="odd">
+<td>certifi</td>
+<td>2026.10.19</td>
+<td>MPL-2.0</td>
+<td>CA bundle</td>
+</tr>
+<tr class="even">
+<td><a href="https://cryptography.io/">cryptography</a> (+ cffi,
+pycparser)</td>
+<td>50.0.2</td>
+<td>Apache-2.0 OR BSD-3-Clause</td>
+<td>TLS certificates</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.psycopg.org/">psycopg2</a></td>
+<td>2.9.10</td>
+<td>LGPL-3.0-or-later (with OpenSSL exception)</td>
+<td>PostgreSQL driver (built from source on Linux; the Windows wheel bundles libpq and OpenSSL - see Licenses.txt)</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/gorakhargosh/watchdog">watchdog</a></td>
+<td>4.0.2</td>
+<td>Apache-2.0</td>
+<td>File-system monitoring (agent)</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/mhammond/pywin32">pywin32</a></td>
+<td>312</td>
+<td>PSF license (BSD-style notice, Copyright Mark Hammond, Greg Stein)</td>
+<td>Windows service support (agent, Windows only). Compiled into FalysAgent.exe; its copyright notice and license text are in <code>Licenses.txt</code> and ship with every Windows agent package as <code>THIRD-PARTY-LICENSES.txt</code></td>
+</tr>
+<tr class="even">
+<td><a href="https://pyinstaller.org/">PyInstaller</a></td>
+<td>build tool</td>
+<td>GPL-2.0-or-later with bootloader exception</td>
+<td>Used to compile the agent/server binaries</td>
+</tr>
+<tr class="odd">
+<td><a href="https://fontawesome.com/license/free">Font Awesome
+Free</a></td>
+<td>6.5.1</td>
+<td>Icons CC BY 4.0, fonts SIL OFL 1.1, code MIT</td>
+<td>Dashboard icons (loaded from cdnjs)</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.chartjs.org/">Chart.js</a> (+ @kurkle/color 0.3.4)</td>
+<td>4.4.1 (bundled, SRI-checked)</td>
+<td>MIT (Chart.js and @kurkle/color)</td>
+<td>Dashboard charts (served from <code>server/static/chart.umd.js</code>)</td>
+</tr>
+</tbody>
+</table><p>Python itself is used under the <a href="https://docs.python.org/3/license.html">PSF License</a>. The
+dashboard pages load Font Awesome from a public CDN (cdnjs.cloudflare.com);
+it is pinned to version 6.5.1 with a Subresource Integrity (SRI) hash and
+is not bundled in the download. Chart.js 4.4.1 is bundled as an unminified, readable build
+(<code>server/static/chart.umd.js</code>), so the charts need no internet
+access, and its script tags carry an SRI hash too. In both cases the browser
+refuses the file if it does not match the hash. Without internet access the
+icons do not load, but the dashboard still works.</p><p>Once again, thank you for purchasing Falys. If you have any questions relating to this item, please email <a href="mailto:shizaalam50@gmail.com">shizaalam50@gmail.com</a> or <a href="mailto:khanmaimoonashah@gmail.com">khanmaimoonashah@gmail.com</a>. This documentation is also online at <a href="https://falys.io/docs/">https://falys.io/docs/</a>.</p><p class="append-bottom alt large"><strong>Sheeza Alam Khan &amp; Maimoona Shah Khan</strong></p><p><a href="#toc">Go To Table of Contents</a></p></section>
+<footer>Made with 💙 by the <b>Falys</b> team · <a href="../index.html">falys.io</a></footer>
+</main>
+<button aria-label="Back to top" id="top">↑</button>
+<script src="docs.js"></script>
+</body>
+</html>
