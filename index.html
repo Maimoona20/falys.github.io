@@ -123,6 +123,21 @@
     .fx-cta-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:34px}
     .btn.ghost{border:1px solid var(--border);background:rgba(255,255,255,.03)}
 
+    /* plain-language intro + glossary + details */
+    .fx-plain{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    .fx-plain .feature-card h3{font-size:1.15rem}
+    .fx-plain .feature-card p{font-size:.97rem;color:#cbd5e1}
+    .fx-gloss{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+    .fx-gloss div{padding:18px 20px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
+    .fx-gloss b{display:block;color:var(--cyan);font-family:"Space Grotesk",sans-serif;margin-bottom:6px}
+    .fx-gloss span{font-size:.9rem;color:var(--muted)}
+    details.fx-more{margin-top:26px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.03);padding:0 22px}
+    details.fx-more summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:600;color:var(--cyan);display:flex;justify-content:space-between;gap:12px;align-items:center}
+    details.fx-more summary::-webkit-details-marker{display:none}
+    details.fx-more summary::after{content:"+";font-size:1.4rem;line-height:1}
+    details.fx-more[open] summary::after{content:"\2212"}
+    details.fx-more .fx-more-body{padding:0 0 22px}
+
     /* lightbox */
     .fx-lb{position:fixed;inset:0;z-index:1000;background:rgba(2,6,23,.92);display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
     .fx-lb.on{display:flex}
@@ -131,7 +146,8 @@
     @media (max-width:1000px){
         .fx-engine{grid-template-columns:repeat(2,1fr)}
         .fx-steps,.fx-req{grid-template-columns:repeat(2,1fr)}
-        .fx-all,.fx-grid3{grid-template-columns:1fr}
+        .fx-all,.fx-grid3,.fx-plain{grid-template-columns:1fr}
+        .fx-gloss{grid-template-columns:repeat(2,1fr)}
         .fx-arch{flex-direction:column}
         .fx-arr{transform:rotate(90deg);align-self:center}
     }
@@ -144,7 +160,7 @@
     }
     @media (max-width:600px){
         .fx-wide{margin:80px auto}
-        .fx-engine,.fx-steps,.fx-req{grid-template-columns:1fr}
+        .fx-engine,.fx-steps,.fx-req,.fx-gloss{grid-template-columns:1fr}
         .fx-head h2{font-size:1.9rem}
         .fx-head{margin-bottom:40px}
         .fx-text h3{font-size:1.5rem}
@@ -238,10 +254,9 @@ Know why it matters.
 </h1>
 
 <p class="hero-description">
-FALYS is a self-hosted File Integrity Monitoring platform that gives you
-continuous visibility into filesystem activity across Windows and Linux
-endpoints, with lightweight agents, a five-stage detection engine and a
-real-time security console you run yourself.
+FALYS keeps watch over the important files on your computers and servers.
+It tells you when something changes, who changed it, and whether it looks
+dangerous, all in one simple dashboard that you run yourself.
 </p>
 
 <div class="hero-buttons">
@@ -269,6 +284,30 @@ real-time security console you run yourself.
 
 </section>
 
+<!-- ================= IN PLAIN WORDS ================= -->
+
+<section class="fx-wide" id="plain" style="margin-top:40px">
+
+<div class="fx-head" style="margin-bottom:40px">
+<p class="tag">IN PLAIN WORDS</p>
+<h2>What is FALYS, and why would I want it?</h2>
+</div>
+
+<div class="fx-plain">
+<div class="feature-card"><h3>What it is</h3><p>Think of it as a security camera for your files. Small programs on your computers quietly record every time a file is created, changed, moved or deleted, and send that to one dashboard.</p></div>
+<div class="feature-card"><h3>Why it matters</h3><p>Hackers, mistakes and rogue software all leave a trail of changed files. If nobody is watching, you find out too late. FALYS shows you the change straight away and tells you how worried to be.</p></div>
+<div class="feature-card"><h3>What you get</h3><p>A live dashboard, an easy-to-search history, a timeline, and email alerts when something risky happens. You do not need to be a security expert to use it.</p></div>
+</div>
+
+<div class="fx-gloss">
+<div><b>Agent</b><span>A small program installed on each computer you want to watch.</span></div>
+<div><b>Server</b><span>The central FALYS program that collects everything and shows the dashboard.</span></div>
+<div><b>Event</b><span>One change to a file: created, modified, deleted or moved.</span></div>
+<div><b>Incident</b><span>Several related events that FALYS groups together because they look connected.</span></div>
+</div>
+
+</section>
+
 <!-- ================= WHY ================= -->
 
 <section class="section">
@@ -282,18 +321,18 @@ real-time security console you run yourself.
 <div class="feature-grid">
 
 <div class="feature-card">
-<h3>Endpoint Visibility</h3>
-<p>Lightweight Windows and Linux agents continuously monitor filesystem activity including create, modify, delete and move events.</p>
+<h3>See every change</h3>
+<p>Small agents on your Windows and Linux computers keep watching your files and report every new, changed, moved or deleted file.</p>
 </div>
 
 <div class="feature-card">
-<h3>Explainable Detection</h3>
-<p>Every event passes a five-stage pipeline of rules, behavior analysis and correlation, and comes out with a risk class, a score, a confidence value and the reasons behind it.</p>
+<h3>Clear explanations</h3>
+<p>Every change is checked in five steps. You get a risk level, how sure FALYS is, and the reasons, so you understand why something was flagged.</p>
 </div>
 
 <div class="feature-card">
-<h3>Centralized Monitoring</h3>
-<p>One console for endpoints, events, incidents and alerts, with live charts, a timeline, searchable history and CSV / JSON export.</p>
+<h3>Everything in one place</h3>
+<p>One dashboard for all your computers, with live charts, a timeline, a searchable history, email alerts and export to spreadsheet files.</p>
 </div>
 
 </div>
@@ -307,16 +346,16 @@ real-time security console you run yourself.
 <div class="fx-head">
 <p class="tag">HOW IT WORKS</p>
 <h2>From install to investigation in four steps.</h2>
-<p>No data files, no Python on the endpoints, no extra infrastructure: a PostgreSQL database, the FALYS server and one small agent per machine.</p>
+<p>Set up the FALYS server once, then add a small agent to each computer you want to watch. That is all there is to it.</p>
 </div>
 
 <figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="assets/images/falys-how-it-works-4-steps.png" alt="FALYS four-step workflow: install the server, deploy agents, monitor activity, investigate events" width="1600" height="900" loading="lazy"></figure>
 
 <div class="fx-steps">
-<div class="fx-step"><b>1</b><h3>Install the server</h3><p>Point FALYS at a PostgreSQL 12+ database, run it from source or as a compiled binary, and sign in to the web console over HTTPS.</p></div>
-<div class="fx-step"><b>2</b><h3>Deploy agents</h3><p>On the Agents page pick Windows or Linux, choose the folder to watch and an alert address, then download a ready-to-run package.</p></div>
-<div class="fx-step"><b>3</b><h3>Monitor activity</h3><p>Agents report creations, changes, deletions and moves in real time, each one scored and classified as it arrives.</p></div>
-<div class="fx-step"><b>4</b><h3>Investigate events</h3><p>Review detections and incidents, search and export the evidence, and get email alerts for what matters.</p></div>
+<div class="fx-step"><b>1</b><h3>Install the server</h3><p>Set up FALYS on one machine with a database, then open it in your web browser and sign in.</p></div>
+<div class="fx-step"><b>2</b><h3>Add your computers</h3><p>In the dashboard choose Windows or Linux, pick the folder to watch and an email for alerts, then download a ready-made installer.</p></div>
+<div class="fx-step"><b>3</b><h3>Watch activity</h3><p>Every file change appears in the dashboard within moments, already checked and given a risk level.</p></div>
+<div class="fx-step"><b>4</b><h3>Investigate</h3><p>Look into anything suspicious, search and export the evidence, and get an email when something important happens.</p></div>
 </div>
 
 </section>
@@ -331,16 +370,16 @@ real-time security console you run yourself.
 <p>These are real screenshots of FALYS. Click any picture to enlarge it.</p>
 </div>
 
-<div class="fx-row"><div class="fx-text"><p class="tag">SECURITY OPERATIONS CENTER</p><h3>A clear picture the moment you sign in</h3><p>The Home page is your landing view: four summary cards tell you how protected you are and whether anything needs attention.</p><ul class="fx-list"><li>Endpoints protected, and how many are online right now</li><li>Total events logged and threats detected</li><li>Email alerts sent</li><li>One click on <b>Open Dashboard</b> for the live view</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/01-home.png" alt="FALYS Security Operations Center home page with summary cards" width="1902" height="915" loading="lazy"><figcaption>Home: the Security Operations Center</figcaption></figure></div></div>
-<div class="fx-row rev"><div class="fx-text"><p class="tag">LIVE DASHBOARD</p><h3>Real-time visibility across every endpoint</h3><p>The Dashboard updates continuously, so new file activity shows up as it happens, with the charts that explain the trend.</p><ul class="fx-list"><li>Live tiles: endpoints protected, events today, threats detected, alerts sent, agents online, events per minute</li><li>Live Event Timeline of the newest file events</li><li>24-hour event trend, event distribution (created, modified, deleted, moved)</li><li>Events per host and severity breakdown</li></ul></div><div class="fx-visual"><div class="fx-pair"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/02-dashboard-overview.png" alt="Dashboard tiles and live event timeline" width="1886" height="902" loading="lazy"><figcaption>Live tiles and event timeline</figcaption></figure><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/03-dashboard-charts.png" alt="Dashboard charts: 24-hour trend, distribution, events by host, severity breakdown" width="1881" height="913" loading="lazy"><figcaption>Charts: trend, distribution, events by host, severity</figcaption></figure></div></div></div>
-<div class="fx-row"><div class="fx-text"><p class="tag">THREAT DETECTIONS</p><h3>Every event classified, with the reasons shown</h3><p>The Detections page shows how the engine classified each event as Critical, High Risk, Suspicious, Low Risk or Legitimate, with a plain-language guide to what the labels mean.</p><ul class="fx-list"><li>Classification breakdown and counts for each risk class</li><li>Correlated Incidents: related events linked into one incident</li><li>Classified Events list with score, confidence and reasons</li><li>Search by host or file and filter by classification</li></ul></div><div class="fx-visual"><div class="fx-pair"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/09-detections.png" alt="Detections page with risk classes, guide and classification breakdown" width="1885" height="911" loading="lazy"><figcaption>Detections overview and classification guide</figcaption></figure><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/10-detections-events.png" alt="Classified events table with score, confidence and reasons" width="1887" height="907" loading="lazy"><figcaption>Classified events with scores and reasons</figcaption></figure></div></div></div>
-<div class="fx-row rev"><div class="fx-text"><p class="tag">DASHBOARD STATUS</p><h3>Top modified files, agent health and recent alerts</h3><p>Below the charts the dashboard summarizes threats and system health, so you can see the state of the whole deployment at a glance.</p><ul class="fx-list"><li>Threat Detections panel with recent high-priority events and active incidents</li><li>Most frequently modified files</li><li>Live agent status (online / offline)</li><li>Recent alerts and a system-health summary</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/04-dashboard-status.png" alt="Threat detections panel, top modified files, live agent status, recent alerts and system health" width="1880" height="905" loading="lazy"><figcaption>Threat panel, top files, agent status and system health</figcaption></figure></div></div>
-<div class="fx-row"><div class="fx-text"><p class="tag">EVENT HISTORY &amp; ALERTS</p><h3>A searchable audit trail you can export</h3><p>Every event any agent has reported is kept, with the host, event type, file path and the user who touched it. Alert emails are logged too.</p><ul class="fx-list"><li>All Events table with <b>Export CSV</b> and <b>Export JSON</b></li><li>Alert-email log showing whether each email was sent or throttled</li><li>Throttling of one alert per recipient every 30 seconds, so a burst never floods an inbox</li><li>Throttled events are still logged and visible in the dashboard</li></ul></div><div class="fx-visual"><div class="fx-pair"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/05-event-history-alerts.png" alt="Event History with alert email log" width="1893" height="897" loading="lazy"><figcaption>Alert-email log</figcaption></figure><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/06-event-history-table.png" alt="All Events table with export buttons" width="1883" height="907" loading="lazy"><figcaption>All events with CSV / JSON export</figcaption></figure></div></div></div>
+<div class="fx-row"><div class="fx-text"><p class="tag">SECURITY OPERATIONS CENTER</p><h3>A clear picture the moment you sign in</h3><p>The Home page is your landing view: four summary cards tell you how protected you are and whether anything needs attention.</p><ul class="fx-list"><li>Computers protected, and how many are online right now</li><li>Total events logged and threats detected</li><li>Email alerts sent</li><li>One click on <b>Open Dashboard</b> for the live view</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/01-home.png" alt="FALYS Security Operations Center home page with summary cards" width="1902" height="915" loading="lazy"><figcaption>Home: the Security Operations Center</figcaption></figure></div></div>
+<div class="fx-row rev"><div class="fx-text"><p class="tag">LIVE DASHBOARD</p><h3>Live visibility across every computer</h3><p>The Dashboard updates continuously, so new file activity shows up as it happens, with the charts that explain the trend.</p><ul class="fx-list"><li>Live tiles: computers protected, changes today, threats found, alerts sent, agents online and changes per minute</li><li>Live Event Timeline of the newest file events</li><li>24-hour trend and a breakdown of created, modified, deleted and moved files</li><li>Changes per computer and a severity breakdown</li></ul></div><div class="fx-visual"><div class="fx-pair"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/02-dashboard-overview.png" alt="Dashboard tiles and live event timeline" width="1886" height="902" loading="lazy"><figcaption>Live tiles and event timeline</figcaption></figure><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/03-dashboard-charts.png" alt="Dashboard charts: 24-hour trend, distribution, events by host, severity breakdown" width="1881" height="913" loading="lazy"><figcaption>Charts: trend, distribution, events by host, severity</figcaption></figure></div></div></div>
+<div class="fx-row"><div class="fx-text"><p class="tag">THREAT DETECTIONS</p><h3>Every event classified, with the reasons shown</h3><p>The Detections page shows how the engine classified each event as Critical, High Risk, Suspicious, Low Risk or Legitimate, with a plain-language guide to what the labels mean.</p><ul class="fx-list"><li>Classification breakdown and counts for each risk class</li><li>Incidents: related changes grouped together so you see the whole story</li><li>Every change listed with its risk score, how sure FALYS is, and the reasons</li><li>Search by host or file and filter by classification</li></ul></div><div class="fx-visual"><div class="fx-pair"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/09-detections.png" alt="Detections page with risk classes, guide and classification breakdown" width="1885" height="911" loading="lazy"><figcaption>Detections overview and classification guide</figcaption></figure><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/10-detections-events.png" alt="Classified events table with score, confidence and reasons" width="1887" height="907" loading="lazy"><figcaption>Classified events with scores and reasons</figcaption></figure></div></div></div>
+<div class="fx-row rev"><div class="fx-text"><p class="tag">DASHBOARD STATUS</p><h3>Top modified files, agent health and recent alerts</h3><p>Below the charts the dashboard summarizes threats and system health, so you can see the state of the whole deployment at a glance.</p><ul class="fx-list"><li>Threat panel with the latest high-priority changes and active incidents</li><li>Most frequently modified files</li><li>Which computers are online or offline right now</li><li>Recent alerts and a system-health summary</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/04-dashboard-status.png" alt="Threat detections panel, top modified files, live agent status, recent alerts and system health" width="1880" height="905" loading="lazy"><figcaption>Threat panel, top files, agent status and system health</figcaption></figure></div></div>
+<div class="fx-row"><div class="fx-text"><p class="tag">EVENT HISTORY &amp; ALERTS</p><h3>A searchable audit trail you can export</h3><p>Every event any agent has reported is kept, with the host, event type, file path and the user who touched it. Alert emails are logged too.</p><ul class="fx-list"><li>Full list of every change, with <b>Export CSV</b> (opens in Excel) and <b>Export JSON</b></li><li>Alert-email log showing whether each email was sent or throttled</li><li>Emails are limited to one every 30 seconds per person, so a burst of changes never floods an inbox</li><li>Nothing is lost: limited emails are still recorded in the dashboard</li></ul></div><div class="fx-visual"><div class="fx-pair"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/05-event-history-alerts.png" alt="Event History with alert email log" width="1893" height="897" loading="lazy"><figcaption>Alert-email log</figcaption></figure><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/06-event-history-table.png" alt="All Events table with export buttons" width="1883" height="907" loading="lazy"><figcaption>All events with CSV / JSON export</figcaption></figure></div></div></div>
 <div class="fx-row rev"><div class="fx-text"><p class="tag">TIMELINE</p><h3>See what happened, in order</h3><p>The Timeline shows the same events in chronological order, colour-coded by type, which makes it easy to follow a sequence of changes on a host.</p><ul class="fx-list"><li>Created, modified, moved and deleted events in distinct colours</li><li>File name, host and time for every step</li><li>Ideal for reconstructing what happened during an incident</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/07-timeline.png" alt="Timeline of file events colour-coded by type" width="1885" height="911" loading="lazy"><figcaption>Chronological, colour-coded timeline</figcaption></figure></div></div>
-<div class="fx-row"><div class="fx-text"><p class="tag">AGENT MANAGEMENT</p><h3>Build and monitor agents from the browser</h3><p>The Agents page is where you deploy and watch every endpoint. Generate a package for Windows or Linux, copy it to the machine and run it.</p><ul class="fx-list"><li>Built-in agent builder: choose platform, folder to watch and alert recipient</li><li>Per-agent alert routing, so each machine can alert a different person</li><li>Every connected agent listed with event count, IP, online / offline status and last seen</li><li>Revocable per-agent keys</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/08-agents.png" alt="Connected Agents page with the deploy-a-new-agent form" width="1898" height="908" loading="lazy"><figcaption>Deploy and monitor agents</figcaption></figure></div></div>
-<div class="fx-row rev"><div class="fx-text"><p class="tag">SETTINGS</p><h3>Control the system without touching code</h3><p>Switch monitoring and alerting on or off, tune how quickly agents are marked offline, and choose how often the dashboard refreshes. Changes save immediately.</p><ul class="fx-list"><li>Real-time file monitoring and email alerting master switches</li><li>Auto agent discovery and agent-offline threshold (2 minutes to 1 hour)</li><li>Dashboard refresh interval (2, 3, 5 or 10 seconds)</li><li>Reset to defaults whenever you like</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/11-settings.png" alt="System Settings page with monitoring, alerting and dashboard options" width="1885" height="911" loading="lazy"><figcaption>System settings</figcaption></figure></div></div>
-<div class="fx-row"><div class="fx-text"><p class="tag">DETECTION RULES</p><h3>Decide what counts as risky, live</h3><p>Rules are data, not code: edit them on the Settings page and they apply within a couple of seconds, with no restart.</p><ul class="fx-list"><li>Alert threshold and baseline severity per event type (created, modified, deleted, moved)</li><li>Burst rule: escalate when one host produces too many events too fast</li><li>Critical hosts list for assets that deserve extra attention</li><li>Sensitive paths: wildcard patterns such as <code>*shadow</code> or <code>*.pem</code> with their own severity</li></ul></div><div class="fx-visual"><div class="fx-pair"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/12-settings-detection-rules.png" alt="Detection Rules editor" width="1882" height="916" loading="lazy"><figcaption>Detection rules</figcaption></figure><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/13-settings-sensitive-paths.png" alt="Sensitive paths editor with severity per pattern" width="1871" height="852" loading="lazy"><figcaption>Sensitive paths</figcaption></figure></div></div></div>
-<div class="fx-row rev"><div class="fx-text"><p class="tag">ENGINE TUNING</p><h3>Tune the scoring model to your environment</h3><p>Advanced teams can adjust how the engine weighs its signals, where the class boundaries sit and how sensitive anomaly detection is. Defaults work well out of the box.</p><ul class="fx-list"><li>Signal weights for rule, anomaly and correlation scoring</li><li>Minimum score for each class: Low Risk, Suspicious, High Risk, Critical</li><li>Anomaly detection: event-rate threshold and business-hours window</li><li>Correlation: incident window, burst threshold and minimum score</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/14-settings-engine-tuning.png" alt="Detection Engine Tuning editor" width="1888" height="907" loading="lazy"><figcaption>Detection engine tuning</figcaption></figure></div></div>
+<div class="fx-row"><div class="fx-text"><p class="tag">AGENT MANAGEMENT</p><h3>Build and monitor agents from the browser</h3><p>The Agents page is where you add and watch every computer. Create an installer for Windows or Linux, copy it to the machine and run it.</p><ul class="fx-list"><li>Built-in installer builder: choose Windows or Linux, the folder to watch and who gets the alerts</li><li>Per-agent alert routing, so each machine can alert a different person</li><li>Every connected computer listed with its activity, address, online status and when it was last seen</li><li>Switch off any computer's access at any time</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/08-agents.png" alt="Connected Agents page with the deploy-a-new-agent form" width="1898" height="908" loading="lazy"><figcaption>Deploy and monitor agents</figcaption></figure></div></div>
+<div class="fx-row rev"><div class="fx-text"><p class="tag">SETTINGS</p><h3>Control the system without touching code</h3><p>Switch monitoring and alerting on or off, tune how quickly agents are marked offline, and choose how often the dashboard refreshes. Changes save immediately.</p><ul class="fx-list"><li>Master on/off switches for monitoring and for email alerts</li><li>Choose how long a silent computer waits before it is shown as Offline (2 minutes to 1 hour)</li><li>Dashboard refresh interval (2, 3, 5 or 10 seconds)</li><li>Reset to defaults whenever you like</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/11-settings.png" alt="System Settings page with monitoring, alerting and dashboard options" width="1885" height="911" loading="lazy"><figcaption>System settings</figcaption></figure></div></div>
+<div class="fx-row"><div class="fx-text"><p class="tag">DETECTION RULES</p><h3>Decide what counts as risky, live</h3><p>Decide what counts as risky. Change a rule on the Settings page and it applies within seconds, with no restart and no coding.</p><ul class="fx-list"><li>How serious each kind of change is (created, changed, deleted, moved) and when to send an alert</li><li>Burst rule: raise the risk when one machine changes too many files too quickly</li><li>Mark your most important machines for extra attention</li><li>Mark sensitive files or folders, such as password or security-key files, with their own risk level</li></ul></div><div class="fx-visual"><div class="fx-pair"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/12-settings-detection-rules.png" alt="Detection Rules editor" width="1882" height="916" loading="lazy"><figcaption>Detection rules</figcaption></figure><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/13-settings-sensitive-paths.png" alt="Sensitive paths editor with severity per pattern" width="1871" height="852" loading="lazy"><figcaption>Sensitive paths</figcaption></figure></div></div></div>
+<div class="fx-row rev"><div class="fx-text"><p class="tag">FINE-TUNING (ADVANCED)</p><h3>Fine-tune how risk is calculated</h3><p>Most people never need this, because the defaults work well. If you want more control, you can adjust how the risk score is worked out.</p><ul class="fx-list"><li>How much each type of check counts toward the score</li><li>The score needed for each risk level, from Low Risk to Critical</li><li>How sensitive unusual-activity detection is, and what counts as business hours</li><li>How closely related changes must be to be grouped into one incident</li></ul></div><div class="fx-visual"><figure class="fx-shot"><div class="bar"><i></i><i></i><i></i></div><img src="docs/images/14-settings-engine-tuning.png" alt="Detection Engine Tuning editor" width="1888" height="907" loading="lazy"><figcaption>Detection engine tuning</figcaption></figure></div></div>
 
 </section>
 
@@ -352,14 +391,14 @@ real-time security console you run yourself.
 
 <p class="tag">DETECTION ENGINE</p>
 <h2 style="font-size:2.6rem;margin-bottom:14px">Five stages. One explainable security decision.</h2>
-<p style="max-width:760px;margin:0 auto 40px">Every event passes through the engine on the server, so nothing has to be configured on the agents. The result is never just a severity label: it comes with a score, a confidence value and the reasons.</p>
+<p style="max-width:760px;margin:0 auto 40px">Every change is checked in five steps on the server, so nothing has to be set up on the computers being watched. You get a risk level, how sure FALYS is, and the reasons, not just a label.</p>
 
 <div class="fx-engine">
-<div class="fx-stage"><b>STAGE 1</b><h3>Context Collection</h3><p>Is this host or user new? Is it business hours? Is it the first time this user touched this folder? Is the host a critical asset?</p></div>
-<div class="fx-stage"><b>STAGE 2</b><h3>Rule-Based Scoring</h3><p>Event-type baselines, sensitive-path patterns, permission changes and burst frequency produce a 0-100 score you can edit.</p></div>
-<div class="fx-stage"><b>STAGE 3</b><h3>Behavior Analysis</h3><p>Builds a statistical baseline for each host and flags deviations from that host's own history, plus first-time user and path flags.</p></div>
-<div class="fx-stage"><b>STAGE 4</b><h3>Event Correlation</h3><p>Links related events in a time window: bursts, staged tampering patterns and cross-host activity by the same user, as incident records.</p></div>
-<div class="fx-stage"><b>STAGE 5</b><h3>Risk Classification</h3><p>Combines the signals into one score, maps it to a risk class and adds a separate confidence value based on how many signals agree.</p></div>
+<div class="fx-stage"><b>STAGE 1</b><h3>The Context</h3><p>Gathers the facts: is this machine or person new? Is it outside business hours? Is this an important machine?</p></div>
+<div class="fx-stage"><b>STAGE 2</b><h3>Your Rules</h3><p>Applies your rules: sensitive files, risky changes and sudden bursts add up to a risk score from 0 to 100.</p></div>
+<div class="fx-stage"><b>STAGE 3</b><h3>Unusual Activity</h3><p>Learns what is normal for each machine and flags anything unusual compared with its own history.</p></div>
+<div class="fx-stage"><b>STAGE 4</b><h3>Connecting the Dots</h3><p>Connects related changes into one incident, such as lots of files changed at once or a pattern that looks like tampering.</p></div>
+<div class="fx-stage"><b>STAGE 5</b><h3>Final Risk Level</h3><p>Combines everything into one risk level and says how sure it is, based on how many checks agree.</p></div>
 </div>
 
 <div class="fx-tiers">
@@ -369,7 +408,7 @@ real-time security console you run yourself.
 <span class="fx-tier t4">High Risk</span>
 <span class="fx-tier t5">Critical</span>
 </div>
-<p class="fx-note">If one stage hits a fault, it falls back to a safe default and events are still stored, so ingestion never stops.</p>
+<p class="fx-note">If one step has a problem, FALYS keeps recording events, so nothing is lost.</p>
 
 </div>
 
@@ -381,28 +420,28 @@ real-time security console you run yourself.
 
 <div class="fx-head">
 <p class="tag">TRUST, SECURITY &amp; RESPONSE</p>
-<h2>Know who did it, and act on one endpoint.</h2>
-<p>FALYS protects the data it collects and gives responders a safe way to act on a single machine.</p>
+<h2>Know who did it, and stay in control.</h2>
+<p>FALYS keeps the information it collects private and gives you a safe way to act on a single computer.</p>
 </div>
 
 <div class="fx-grid3">
 
 <div class="feature-card">
-<h3>Verified user attribution</h3>
-<p>The "User" on an event comes from the operating system's own audit trail, not from the agent's process owner.</p>
-<ul class="fx-list"><li>Linux: auditd / ausearch watch rules</li><li>Windows: Security event log (event 4663) with auditing on the folder</li><li>Compiled agents apply the audit setup when they install themselves</li><li>Events are marked UNVERIFIED until auditing is enabled</li></ul>
+<h3>A name you can trust</h3>
+<p>FALYS shows who touched a file using the computer's own security records, so the name is reliable.</p>
+<ul class="fx-list"><li>Works on both Windows and Linux</li><li>The agent switches the needed auditing on when it installs</li><li>Until auditing is on, the name is clearly marked UNVERIFIED</li></ul>
 </div>
 
 <div class="feature-card">
-<h3>Encrypted and pinned connections</h3>
-<p>All agent traffic is HTTPS, and each agent pins the server's exact certificate.</p>
-<ul class="fx-list"><li>Self-signed TLS by default, generated on first run</li><li>Bring your own CA-issued certificate if you have one</li><li>Per-agent keys that can be revoked at any time</li><li>Agents authenticate with an API key on every report</li></ul>
+<h3>Private, locked-down connections</h3>
+<p>Everything the agents send is encrypted, and each agent only trusts your own server.</p>
+<ul class="fx-list"><li>Encryption is on by default</li><li>Use your own company certificate if you prefer</li><li>Each agent has its own key that you can switch off at any time</li><li>Agents prove who they are on every report</li></ul>
 </div>
 
 <div class="feature-card">
-<h3>Dynamic IP discovery</h3>
-<p>If the server's IP address changes, agents find it again on their own, with no DNS server or internet access needed.</p>
-<ul class="fx-list"><li>UDP broadcast discovery on the LAN</li><li>Server announces itself at startup and re-checks its IP every 30 seconds</li><li>Agents re-discover the server by themselves and queue events locally until it is found</li><li>Discovery messages are authenticated with a shared secret, so other devices are ignored</li></ul>
+<h3>Finds the server by itself</h3>
+<p>If the server's network address changes, agents find it again on their own. No extra setup or internet connection is needed.</p>
+<ul class="fx-list"><li>Works on your local network</li><li>The server announces itself and re-checks every 30 seconds</li><li>If the server cannot be reached, agents keep events safe and send them later</li><li>Only devices that know your shared secret are trusted</li></ul>
 </div>
 
 </div>
@@ -410,11 +449,12 @@ real-time security console you run yourself.
 <div class="fx-row" style="margin:70px 0 0;grid-template-columns:1fr;gap:26px">
 
 <div class="fx-text" style="text-align:center;max-width:820px;margin:0 auto">
-<p class="tag">COMMAND TUNNEL</p>
-<h3>On-demand incident response on a single endpoint</h3>
-<p>When an alert fires, the server can run one specific action on one endpoint. The server opens the connection; routine monitoring never depends on it, and it can be disabled per agent.</p>
+<p class="tag">REMOTE RESPONSE</p>
+<h3>Take action on one computer when an alert fires</h3>
+<p>From the dashboard you can check that a machine is alive, rescan its folder, or move a suspicious file to a safe place. It can only do these four things, and you can switch it off for any computer.</p>
 </div>
 
+<details class="fx-more"><summary>Technical details for IT teams: the four commands and how they are protected</summary><div class="fx-more-body">
 <div class="fx-tablewrap">
 <table class="fx-table">
 <thead><tr><th>COMMAND</th><th>WHAT IT DOES</th></tr></thead>
@@ -428,11 +468,12 @@ real-time security console you run yourself.
 </div>
 
 <ul class="fx-list" style="grid-template-columns:repeat(2,1fr);max-width:820px;margin:0 auto;gap:10px 40px">
-<li>A secret that belongs to one agent, so taking over one endpoint never gives control of another</li>
+<li>A separate secret for each agent, so taking over one endpoint never gives control of another</li>
 <li>Challenge-response with fresh nonces and HMAC-SHA256 proof</li>
 <li>TLS-encrypted, with certificate fingerprints checked on both sides</li>
 <li>Quarantine refuses any path outside the watched folder</li>
 </ul>
+</div></details>
 
 </div>
 
@@ -449,15 +490,15 @@ real-time security console you run yourself.
 </div>
 
 <div class="fx-all">
-<div class="feature-card"><p class="tag">MONITORING</p><ul class="fx-list"><li>Real-time file monitoring on Windows and Linux</li><li>Create, modify, delete and move events</li><li>Permission-change tracking</li><li>File hashing, with an offline queue if the server is unreachable</li><li>Watch the folders you choose, per agent</li><li>Live dashboard and 24-hour trend charts</li></ul></div>
-<div class="feature-card"><p class="tag">DETECTION</p><ul class="fx-list"><li>Five-stage detection engine</li><li>Rule-based risk scoring (0-100)</li><li>Behavioral anomaly detection per host</li><li>Event correlation into incidents</li><li>Five risk classes with confidence values</li><li>Explainable reasons for every score</li></ul></div>
-<div class="feature-card"><p class="tag">INVESTIGATION</p><ul class="fx-list"><li>Searchable event history</li><li>Colour-coded chronological timeline</li><li>Filter detections by class, host or file</li><li>Export to CSV and JSON</li><li>Alert-email log</li><li>Top modified files and live agent status</li></ul></div>
-<div class="feature-card"><p class="tag">ALERTING</p><ul class="fx-list"><li>Email alerts through any SMTP provider</li><li>Per-agent alert recipients</li><li>Server-wide fallback recipient list</li><li>Throttling to one alert per recipient every 30 seconds</li><li>Configurable alert threshold</li><li>Master switches for monitoring and alerting</li></ul></div>
-<div class="feature-card"><p class="tag">AGENTS &amp; DEPLOYMENT</p><ul class="fx-list"><li>Windows service and Linux systemd agent</li><li>Single compiled binary, no Python needed on endpoints</li><li>Built-in agent builder in the browser</li><li>Self-installing Windows EXE and Linux binary</li><li>LAN auto-discovery of the server</li><li>Online / offline status with configurable threshold</li></ul></div>
-<div class="feature-card"><p class="tag">SECURITY</p><ul class="fx-list"><li>HTTPS everywhere with certificate pinning</li><li>Per-agent API keys, revocable</li><li>OS-audit-based user attribution</li><li>Authenticated, encrypted command tunnel</li><li>Quarantine, rescan, ping and status commands</li><li>Login-protected console with CSRF protection</li></ul></div>
-<div class="feature-card"><p class="tag">ADMINISTRATION</p><ul class="fx-list"><li>Detection rules editable without restart</li><li>Sensitive-path patterns with severities</li><li>Engine tuning: weights, class boundaries, thresholds</li><li>Critical hosts list</li><li>Settings page with reset to defaults</li><li>Configuration through a simple .env file</li></ul></div>
-<div class="feature-card"><p class="tag">DATA &amp; OPERATIONS</p><ul class="fx-list"><li>All data in PostgreSQL 12+ (tested on 16)</li><li>Tables created automatically on first start</li><li>Standard PostgreSQL backups</li><li>Retention: keep events until you prune them</li><li>Docker Compose file for a quick database</li><li>Automated test suite included</li></ul></div>
-<div class="feature-card"><p class="tag">CUSTOMIZATION</p><ul class="fx-list"><li>Rebrand the name, logo and colours</li><li>Full source code included</li><li>Documented REST API routes</li><li>Editable alert-email text</li><li>Run from source or as a compiled server binary</li><li>Admin settings page and API for live changes</li></ul></div>
+<div class="feature-card"><p class="tag">MONITORING</p><ul class="fx-list"><li>Live file monitoring on Windows and Linux</li><li>Sees files created, changed, deleted and moved</li><li>Notices when file permissions are changed</li><li>Keeps events safe if the server is offline and sends them later</li><li>Watch exactly the folders you choose</li><li>Live dashboard and 24-hour trend charts</li></ul></div>
+<div class="feature-card"><p class="tag">DETECTION</p><ul class="fx-list"><li>Five-step risk check on every change</li><li>Risk score from 0 to 100</li><li>Spots unusual activity compared with each machine's normal</li><li>Groups related changes into incidents</li><li>Five risk levels, with how sure FALYS is</li><li>Plain reasons for every score</li></ul></div>
+<div class="feature-card"><p class="tag">INVESTIGATION</p><ul class="fx-list"><li>Searchable event history</li><li>Colour-coded chronological timeline</li><li>Filter by risk level, computer or file</li><li>Export to CSV and JSON</li><li>Alert-email log</li><li>Top modified files and live agent status</li></ul></div>
+<div class="feature-card"><p class="tag">ALERTING</p><ul class="fx-list"><li>Email alerts through any email provider</li><li>Per-agent alert recipients</li><li>Server-wide fallback recipient list</li><li>Email limit of one every 30 seconds, so no flooding</li><li>Choose how serious a change must be to send an alert</li><li>Master switches for monitoring and alerting</li></ul></div>
+<div class="feature-card"><p class="tag">AGENTS &amp; DEPLOYMENT</p><ul class="fx-list"><li>Runs quietly in the background on Windows and Linux</li><li>One small file to install, nothing else needed on the computer</li><li>Build installers right in your browser</li><li>Installs itself in one step</li><li>Finds the server automatically on your network</li><li>Online and offline status for every computer</li></ul></div>
+<div class="feature-card"><p class="tag">SECURITY</p><ul class="fx-list"><li>Encrypted connections that agents only trust from your server</li><li>Each agent has its own key you can switch off</li><li>Reliable 'who did it' from the system's own records</li><li>Secure remote actions on a single machine</li><li>Move a file to quarantine, rescan, or check a machine</li><li>Password-protected dashboard</li></ul></div>
+<div class="feature-card"><p class="tag">ADMINISTRATION</p><ul class="fx-list"><li>Edit your rules any time, no restart</li><li>Mark sensitive files and folders</li><li>Fine-tune how risk is calculated</li><li>Mark your most important machines</li><li>Settings page with reset to defaults</li><li>Simple settings file</li></ul></div>
+<div class="feature-card"><p class="tag">DATA &amp; OPERATIONS</p><ul class="fx-list"><li>All data stored in a standard database (PostgreSQL)</li><li>Sets up its own database tables</li><li>Backed up with standard database tools</li><li>Keeps history until you choose to clean it up</li><li>Ready-made file to start a database quickly</li><li>Built-in tests included</li></ul></div>
+<div class="feature-card"><p class="tag">CUSTOMIZATION</p><ul class="fx-list"><li>Change the name, logo and colours</li><li>Full source code included</li><li>Documented interface for developers</li><li>Editable alert-email text</li><li>Run it from source or as a ready-to-run program</li><li>Change settings live from the dashboard</li></ul></div>
 </div>
 
 </section>
@@ -469,22 +510,22 @@ real-time security console you run yourself.
 <div class="fx-head">
 <p class="tag">ARCHITECTURE</p>
 <h2>From endpoint activity to security intelligence.</h2>
-<p>Everything runs on your own infrastructure. There is no cloud service to sign up for.</p>
+<p>Everything runs on your own computers. There is no outside service to sign up for.</p>
 </div>
 
 <div class="fx-arch">
-<div class="fx-node"><h3>Windows &amp; Linux Agents</h3><p>Watch folders and report events</p></div>
+<div class="fx-node"><h3>Your computers</h3><p>Agents watch folders and report changes</p></div>
 <div class="fx-arr">&rarr;</div>
-<div class="fx-node"><h3>Secure HTTPS</h3><p>TLS with certificate pinning</p></div>
+<div class="fx-node"><h3>Secure link</h3><p>Encrypted and trusted only from your server</p></div>
 <div class="fx-arr">&rarr;</div>
-<div class="fx-node hl"><h3>FALYS Server</h3><p>Receives, stores and serves everything</p></div>
+<div class="fx-node hl"><h3>FALYS Server</h3><p>Collects and stores everything</p></div>
 <div class="fx-arr">&rarr;</div>
-<div class="fx-node"><h3>Detection Engine</h3><p>Five-stage scoring and correlation</p></div>
+<div class="fx-node"><h3>Risk check</h3><p>Five steps decide how risky each change is</p></div>
 <div class="fx-arr">&rarr;</div>
-<div class="fx-node"><h3>Console &amp; Email</h3><p>Dashboard, history and alerts</p></div>
+<div class="fx-node"><h3>Dashboard &amp; Email</h3><p>What you see and get alerted by</p></div>
 </div>
 
-<p class="fx-note">Data lives in PostgreSQL. The server can send commands back to an agent through the optional command tunnel.</p>
+<p class="fx-note">Everything is stored in a database you control. When needed, the server can also send a safe action back to one computer.</p>
 
 </section>
 
@@ -515,10 +556,10 @@ real-time security console you run yourself.
 </div>
 
 <div class="fx-req">
-<div class="feature-card"><h3>Server</h3><p>Windows or Linux. Run it from source with Python 3.11+, or build a self-contained server binary once and run that.</p></div>
-<div class="feature-card"><h3>Database</h3><p>PostgreSQL 12 or newer (tested on 16), on the same machine or another one. A Docker Compose file is included.</p></div>
-<div class="feature-card"><h3>Endpoints</h3><p>Windows or Linux (x86-64). Agents are single compiled binaries and need no Python.</p></div>
-<div class="feature-card"><h3>Email (optional)</h3><p>Any SMTP provider for alert emails, for example Gmail with an App Password. Not included with FALYS.</p></div>
+<div class="feature-card"><h3>Server</h3><p>One Windows or Linux machine to run FALYS. Your IT person can set it up following the included guide.</p></div>
+<div class="feature-card"><h3>Database</h3><p>A free, standard database called PostgreSQL (version 12 or newer). A ready-made file to start one quickly is included.</p></div>
+<div class="feature-card"><h3>Computers to watch</h3><p>Any Windows or Linux computer. The agent is one small file and needs nothing else installed.</p></div>
+<div class="feature-card"><h3>Email (optional)</h3><p>An email account, such as Gmail, so FALYS can send you alerts. This is optional and is not included with FALYS.</p></div>
 </div>
 
 </section>
@@ -534,7 +575,7 @@ real-time security console you run yourself.
 <h3>The whole product on one page.</h3>
 <p>Key features, benefits, system architecture, deployment options and who FALYS is for, all in the brochure.</p>
 <ul class="fx-list">
-<li>Real-time monitoring and threat detection</li>
+<li>Live monitoring and threat detection</li>
 <li>Email alerts and a centralized dashboard</li>
 <li>Deploy on-premise, in your own cloud, or both</li>
 <li>Built for small businesses, IT departments, universities and SOC teams</li>
