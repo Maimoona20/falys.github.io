@@ -20,6 +20,9 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/animations.css">
     <link rel="stylesheet" href="css/responsive.css">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="js/theme.js" defer></script>
 
     <link rel="icon" href="assets/favicon.svg">
 
@@ -138,6 +141,40 @@
     details.fx-more[open] summary::after{content:"\2212"}
     details.fx-more .fx-more-body{padding:0 0 22px}
 
+    /* buy section, faq, trust line */
+    .fx-trust{margin-top:22px;font-size:.88rem;color:var(--muted)}
+    .fx-buy{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:stretch;padding:48px;border-radius:22px;
+        background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(34,211,238,.02));border:1px solid rgba(34,211,238,.35)!important}
+    .fx-buy h3{font-size:2.1rem;line-height:1.12;color:#fff;margin-bottom:12px}
+    .fx-buy .fx-list{margin-top:18px}
+    .fx-price{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:34px 26px;border-radius:18px;background:rgba(2,6,23,.45);border:1px solid var(--border)}
+    .fx-price small{color:var(--muted);letter-spacing:.14em;font-size:.75rem;font-weight:700}
+    .fx-price strong{display:block;font-family:var(--serif,"Instrument Serif",serif);font-weight:400;font-size:4.2rem;line-height:1;color:#fff;margin:10px 0 6px}
+    .fx-price p{font-size:.92rem;margin-bottom:22px}
+    .fx-price .btn{display:flex;justify-content:center;margin-top:12px}
+    .fx-price a.lic{display:block;margin-top:16px;font-size:.82rem;color:var(--muted);text-decoration:underline}
+    .fx-faq{max-width:860px;margin:0 auto}
+    .fx-faq details{border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.03);margin-bottom:12px;padding:0 22px}
+    .fx-faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:600;color:#fff;display:flex;justify-content:space-between;gap:14px;align-items:center}
+    .fx-faq summary::-webkit-details-marker{display:none}
+    .fx-faq summary::after{content:"+";color:var(--cyan);font-size:1.4rem;line-height:1}
+    .fx-faq details[open] summary::after{content:"\2212"}
+    .fx-faq details p{padding:0 0 20px;color:#cbd5e1;font-size:.97rem}
+    .fx-two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+    .fx-opt{display:flex;flex-direction:column;padding:36px;border-radius:22px;border:1px solid var(--border)!important;background:rgba(15,23,42,.6)}
+    .fx-opt.main{border-color:rgba(34,211,238,.5)!important;background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(34,211,238,.02))}
+    .fx-opt h3{font-size:1.8rem;line-height:1.12;color:#fff;margin-bottom:8px}
+    .fx-opt .for{color:var(--muted);font-size:.95rem;margin-bottom:18px}
+    .fx-opt .amt{font-family:var(--serif,"Instrument Serif",serif);font-size:3.2rem;line-height:1;color:#fff;margin:6px 0 4px}
+    .fx-opt .amt small{font-family:Inter,sans-serif;font-size:.95rem;color:var(--muted)}
+    .fx-opt .fx-list{margin:20px 0 26px;flex:1}
+    .fx-opt .btn{display:flex;justify-content:center}
+    .fx-opt .btn+.btn{margin-top:12px}
+    .fx-badge{align-self:flex-start;margin-bottom:14px;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.1em;background:var(--cyan);color:#04121a}
+    .fx-badge.alt{background:transparent;border:1px solid var(--border);color:var(--muted)}
+    .fx-compare{margin-top:22px;text-align:center;font-size:.92rem;color:var(--muted)}
+    @media (max-width:900px){.fx-two{grid-template-columns:1fr}.fx-opt{padding:28px 22px}.fx-opt h3{font-size:1.55rem}}
+
     /* lightbox */
     .fx-lb{position:fixed;inset:0;z-index:1000;background:rgba(2,6,23,.92);display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
     .fx-lb.on{display:flex}
@@ -177,57 +214,7 @@
 
 <!-- ================= NAVBAR ================= -->
 
-<header>
-
-<nav class="navbar">
-
-    <div class="logo">
-        <div class="logo-box">
-            F
-        </div>
-
-        <span>
-            FALYS
-        </span>
-    </div>
-
-
-    <div class="nav-links">
-
-        <a href="index.html">
-            Home
-        </a>
-
-        <a href="platform.html">
-            Platform
-        </a>
-
-        <a href="live-demo.html">
-            Live Demo
-        </a>
-        
-        <a href="resources.html">
-            Resources
-        </a>
-
-        <a href="docs/">
-            Docs
-        </a>
-
-        <a href="pricing.html">
-            Pricing
-        </a>
-        
-        <a href="contact.html">
-            Contact
-        </a>
-
-    </div>
-
-
-</nav>
-
-</header>
+<header class="th-h"><span class="navbar" hidden></span><div class="w nv"><a class="lg" href="index.html"><img src="assets/images/logo-nav.png" onerror="this.onerror=null;this.src='assets/images/logo.png'" alt="FALYS File Integrity Monitor" width="78" height="46"></a><button class="bgr" aria-label="Menu" aria-expanded="false"><i></i></button><nav class="nl"><a href="platform.html">Platform</a><a href="resources.html">Resources</a><a href="docs/">Docs</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a><a href="live-demo.html">Live demo</a><a class="btn" href="#buy">Get FALYS</a></nav></div></header>
 
 
 
@@ -260,10 +247,12 @@ dangerous, all in one simple dashboard that you run yourself.
 </p>
 
 <div class="hero-buttons">
-<a href="#features" class="btn primary">See every feature</a>
-<a href="platform.html" class="btn secondary">Explore Platform</a>
-<a href="docs/" class="btn secondary">Read the Docs</a>
+<a href="#buy" class="btn primary">Get FALYS</a>
+<a href="live-demo.html" class="btn secondary">Try the live demo</a>
+<a href="#features" class="btn secondary">See every feature</a>
 </div>
+
+<p class="fx-trust">Choose the ready-to-run product, or the full source code with documentation on CodeCanyon for <span data-price>$31</span></p>
 
 <nav class="fx-chips" aria-label="Jump to a section">
 <a href="#how-it-works">How it works</a>
@@ -546,6 +535,80 @@ dangerous, all in one simple dashboard that you run yourself.
 
 </section>
 
+<!-- ================= GET FALYS ================= -->
+
+<section class="fx-wide" id="buy">
+
+<div class="fx-head">
+<p class="tag">GET FALYS</p>
+<h2>Two ways to get FALYS.</h2>
+<p>Start with the ready-to-run product, or take the full source code and documentation and build on it yourself.</p>
+</div>
+
+<div class="fx-two">
+
+<div class="fx-opt main">
+<span class="fx-badge">READY TO RUN</span>
+<h3>The ready-to-run product</h3>
+<p class="for">For teams who want to install it and start monitoring, with no building or coding.</p>
+<div class="amt">From $29 <small>/ month</small></div>
+<small style="color:var(--muted)">Plans by number of computers, from 10 up to 100+</small>
+<ul class="fx-list">
+<li>The FALYS application, ready to install</li>
+<li>Live dashboard, five-step risk check and email alerts</li>
+<li>Windows and Linux agents</li>
+<li>Choose the plan that matches how many computers you protect</li>
+</ul>
+<a class="btn primary" href="pricing.html">See plans and pricing</a>
+<a class="btn secondary" href="live-demo.html">Try the live demo first</a>
+</div>
+
+<div class="fx-opt">
+<span class="fx-badge alt">SOURCE CODE</span>
+<h3>Source code and documentation</h3>
+<p class="for">For developers and IT teams who want to host it themselves, change it and build on it.</p>
+<div class="amt"><span data-price>$31</span> <small>one-time, on CodeCanyon</small></div>
+<small style="color:var(--muted)">Tools License for one user, unlimited end products</small>
+<ul class="fx-list">
+<li>Full source code for the server and the agents</li>
+<li>Ready-built Windows and Linux agents, plus build and setup scripts</li>
+<li>Documentation, unit tests, a changelog and a third-party license list</li>
+<li>Six months of author support and future updates</li>
+</ul>
+<a class="btn primary" data-buy href="pricing.html">Buy on CodeCanyon</a>
+<a class="btn secondary" href="docs/">Read the documentation</a>
+</div>
+
+</div>
+
+<p class="fx-compare">Not sure which fits? Try the live demo first, or <a href="contact.html" style="color:var(--cyan)">contact us</a> and we will help you choose.</p>
+
+</section>
+
+<!-- ================= FAQ ================= -->
+
+<section class="fx-wide" id="faq">
+
+<div class="fx-head">
+<p class="tag">QUESTIONS</p>
+<h2>Frequently asked questions.</h2>
+</div>
+
+<div class="fx-faq">
+<details><summary>Which option should I choose?</summary><p>Choose the <b>ready-to-run product</b> if you want to install FALYS and start monitoring without building or changing anything. Choose the <b>source code on CodeCanyon</b> if you want to host it yourself, customize it or learn from the code.</p></details>
+<details><summary>Is it hard to set up?</summary><p>You need one machine to run FALYS and a PostgreSQL database. The documentation walks through it step by step, and a ready-made file starts the database for you. Then you add computers by downloading an installer from the dashboard. Someone comfortable installing software can do it; if that is not you, your IT person can follow the guide.</p></details>
+<details><summary>Do I have to install anything on the computers I want to watch?</summary><p>Only the FALYS agent. It is one small file, and nothing else needs to be installed on that computer.</p></details>
+<details><summary>Which systems does it work on?</summary><p>Agents run on Windows and Linux (x86-64). The server runs on Windows or Linux too.</p></details>
+<details><summary>Can I see it before I buy?</summary><p>Yes. The <a href="live-demo.html" style="color:var(--cyan)">live demo</a> shows the real dashboard, and the Dashboard tour above has screenshots of every page.</p></details>
+<details><summary>Do I get the source code?</summary><p>Yes, with the source-code option on CodeCanyon: it includes the server and agent source code, plus ready-built agents for Windows and Linux. The ready-to-run product is the finished application, so you do not need to build anything.</p></details>
+<details><summary>Where does my data go?</summary><p>FALYS runs on your own server and stores everything in your own database. There is no FALYS cloud service to sign up for.</p></details>
+<details><summary>What support is included?</summary><p>With the source-code option, six months of author support are included and handled through the Support tab of the FALYS item page on CodeCanyon; you can extend support from the same page. For the ready-to-run product, <a href="contact.html" style="color:var(--cyan)">contact us</a>. Please include your operating system, the FALYS version and the relevant console output.</p></details>
+<details><summary>How do I get updates?</summary><p>With the source-code option, future updates are included and are released through the same CodeCanyon item page, where buyers can download them.</p></details>
+<details><summary>Which license comes with the source code?</summary><p>The CodeCanyon page lists a Tools License for one user, which lets you create unlimited end products. The full terms are linked from the <a href="https://codecanyon.net/item/falys-file-integrity-monitoring-and-threat-detection-platform/65207120" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">item page</a>.</p></details>
+</div>
+
+</section>
+
 <!-- ================= REQUIREMENTS ================= -->
 
 <section class="fx-wide" id="requirements">
@@ -598,65 +661,20 @@ dangerous, all in one simple dashboard that you run yourself.
 
 <h2>Ready to see what changed?</h2>
 
-<p>Try the live demo, read the full documentation or look at pricing.</p>
+<p>Get the ready-to-run product, or the source code for <span data-price>$31</span>. Or try the live demo first.</p>
 
 <div class="fx-cta-buttons">
-<a href="live-demo.html" class="btn primary">Live Demo</a>
+<a href="#buy" class="btn primary">Get FALYS</a>
+<a href="live-demo.html" class="btn secondary">Try the live demo</a>
 <a href="docs/" class="btn secondary">Documentation</a>
-<a href="pricing.html" class="btn secondary">Pricing</a>
-<a href="resources.html" class="btn secondary">Resources</a>
 </div>
 
 </section>
 
 <!-- ================= FOOTER ================= -->
 
-
-<footer>
-
-
-<div>
-
-<h3>
-FALYS
-</h3>
-
-<p>
-Enterprise File Integrity Monitoring
-</p>
-
-</div>
-
-
-
-<div>
-  <p><strong>Legal</strong></p>
-  <p>
-    <a href="/assets/documents/FALYS_Buyer_Terms_and_Conditions.pdf"
-   target="_blank"
-   rel="noopener noreferrer">
-   Terms &amp; Conditions
-</a>
-  </p>
-</div>
-
-
-
-<div>
-
-<a href="contact.html">
-Contact
-</a>
-
-</div>
-
-
-
-</footer>
-
-
-
-
+<footer class="th-f"><div class="w ft"><div><img class="fl" src="assets/images/logo-nav.png" onerror="this.onerror=null;this.src='assets/images/logo.png'" alt="FALYS" width="86" height="50" loading="lazy"><br>Enterprise File Integrity Monitoring</div><div><b>Product</b><a href="platform.html">Platform</a><a href="live-demo.html">Live demo</a><a href="pricing.html">Pricing</a><a href="#buy">Get FALYS</a><a data-buy href="pricing.html">Source code on CodeCanyon</a></div><div><b>Resources</b><a href="docs/">Docs</a><a href="resources.html">Guides &amp; brochure</a></div><div><b>Company</b><a href="contact.html">Contact</a><a href="/assets/documents/FALYS_Buyer_Terms_and_Conditions.pdf" target="_blank" rel="noopener noreferrer">Terms &amp; conditions</a></div></div></footer>
+<div class="th-stk"><a class="btn p" href="#buy">Get FALYS</a><a class="btn" href="live-demo.html">Live demo</a></div>
 
 <div class="fx-lb" id="fxLightbox" role="dialog" aria-label="Enlarged screenshot"><img alt=""></div>
 
@@ -675,6 +693,18 @@ Contact
 })();
 </script>
 
+<script>
+/* ONE PLACE TO EDIT: paste your CodeCanyon item link and price here.
+   While BUY_URL is empty, every Buy button safely opens the Pricing page. */
+var BUY_URL = "https://codecanyon.net/item/falys-file-integrity-monitoring-and-threat-detection-platform/65207120";
+var PRICE   = "$31";
+document.querySelectorAll("[data-price]").forEach(function (e) { e.textContent = PRICE; });
+if (BUY_URL) {
+    document.querySelectorAll("a[data-buy]").forEach(function (a) {
+        a.href = BUY_URL; a.target = "_blank"; a.rel = "noopener noreferrer";
+    });
+}
+</script>
 <script src="js/main.js"></script>
 
 
